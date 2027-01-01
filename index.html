@@ -15986,9 +15986,10 @@
                   }
                 }
               }
-              const rawBaseTags = Array.isArray(appState.globalRoleOverrides[key]) ? appState.globalRoleOverrides[key] : [];
+              if (!deck.roleOverrides) deck.roleOverrides = Object.create(null);
+              const rawBaseTags = Array.isArray(deck.roleOverrides[key]) ? deck.roleOverrides[key] : [];
               const baseTags = upgradedRemovalToWipe ? rawBaseTags.filter((t) => t !== 'removal') : rawBaseTags;
-              appState.globalRoleOverrides[key] = [...new Set([...baseTags, ...effectiveTags].filter((rid) => isValidRoleId(rid)))];
+              deck.roleOverrides[key] = [...new Set([...baseTags, ...effectiveTags].filter((rid) => isValidRoleId(rid)))];
             }
           }
           if (sec === 'cmdr') {
