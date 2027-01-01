@@ -1,0 +1,9 @@
+name = "edh-lite-import-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Optional: bind to a custom route on your domain in the Cloudflare Dashboard
+# (e.g. api.edhlite.app/*) instead of using the default *.workers.dev URL.
+# routes = [
+#   { pattern = "api.edhlite.app/*", zone_name = "edhlite.app" }
+# ]

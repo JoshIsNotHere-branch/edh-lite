@@ -1,0 +1,17 @@
+# Generated card data (belongs only on orphan `card-data` branch)
+dist-data/
+*-slim.json
+
+# Node / local tooling
+node_modules/
+
+# Cloudflare Wrangler local secrets & build artifacts (never commit secrets)
+.dev.vars
+.dev.vars.*
+.wrangler/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "EDH Lite \u2014 Commander Deck Builder",
+  "short_name": "EDH Lite",
+  "description": "Fast, offline-ready Magic: The Gathering Commander deck builder with instant Scryfall search, Commander Brackets, combo checking, and role stats.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg?v=8",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg?v=8",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

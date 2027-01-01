@@ -1,0 +1,64 @@
+name: Sync Slim Scryfall Card Data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'build-slim-cards.mjs'
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild even if no new set released today'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  sync-cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check for new sets or weekly refresh & build slim JSON + Combos
+        env:
+          FORCE_SYNC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.force || 'false' }}
+        run: |
+          if [ -f build-slim-cards.mjs ]; then
+            node --max-old-space-size=4096 build-slim-cards.mjs
+          else
+            node --max-old-space-size=4096 scripts/build-slim-cards.mjs
+          fi
+
+      - name: Force-overwrite orphan card-data branch if rebuilt (zero history bloat)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f dist-data/cards-slim.json ]; then
+            echo "No rebuild needed today — existing card-data snapshot is current."
+            exit 0
+          fi
+          cd dist-data
+          git init -b card-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meta.json sets-slim.json cards-slim.json combos-slim.json
+          if [ -f prices-slim.json ]; then git add prices-slim.json; fi
+          git commit -m "Sync Scryfall cards, multi-vendor prices & Spellbook combos ($(date -u +%Y-%m-%d))"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin card-data
