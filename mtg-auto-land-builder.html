@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EDH Land Base Calculator &amp; Land-Sculptor — EDH Lite</title>
+  <meta name="description" content="Calculate how many lands you need in Commander using Frank Karsten's 99-card formula. Build a pip-aware, budget-conscious mana base automatically with EDH Lite's Land-Sculptor." />
+  <link rel="canonical" href="https://edhlite.app/mtg-auto-land-builder.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EDH Lite" />
+  <meta property="og:title" content="EDH Land Base Calculator &amp; Land-Sculptor — EDH Lite" />
+  <meta property="og:description" content="Stop guessing your Commander land count. Use Karsten's formula, virtual fetchland colors, and budget tiers to sculpt your mana base." />
+  <meta property="og:url" content="https://edhlite.app/mtg-auto-land-builder.html" />
+  <meta property="og:image" content="https://edhlite.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="EDH Land Base Calculator &amp; Land-Sculptor" />
+  <meta name="twitter:description" content="Build a pip-balanced Commander mana base offline with Frank Karsten's formula." />
+  <meta name="twitter:image" content="https://edhlite.app/og-image.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0f172a; --surface:#162235; --surface-2:#1e2d45; --border:#2a3c58; --text:#e2e8f0; --muted:#9eadbf; --accent:#38bdf8; --accent-dark:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:28px 20px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
+    .brand img { width:28px; height:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border-radius:8px; background:var(--accent-dark); color:#fff; text-decoration:none; font-weight:700; font-size:14px; border:1px solid rgba(56,189,248,.35); }
+    .btn:hover { background:#0369a1; }
+    h1 { font-size:clamp(26px,4vw,36px); line-height:1.2; margin:28px 0 12px; }
+    h2 { font-size:20px; margin:28px 0 10px; color:#f1f5f9; }
+    p, li { color:var(--muted); font-size:15.5px; }
+    strong { color:var(--text); }
+    .formula { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px; color:#bae6fd; margin:16px 0; overflow-x:auto; }
+    .cta { margin:32px 0; padding:22px; background:linear-gradient(135deg,#13233a,#0f1c30); border:1px solid var(--border); border-radius:14px; text-align:center; }
+    .cta p { margin:8px 0 16px; }
+    footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .links { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; }
+    .links a { color:#7dd3fc; text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg?v=8" alt="EDH Lite icon" /><span>EDH Lite</span></a>
+      <a class="btn" href="./">Try Land-Sculptor &rarr;</a>
+    </header>
+
+    <main>
+      <h1>How Many Lands Do You Need in Commander?</h1>
+      <p>Instead of guessing 36 lands for every deck, <strong>EDH Lite</strong> calculates a tailored target using Frank Karsten's 99-card Commander land formula and lets you build a balanced mana base in one click with <strong>Land-Sculptor</strong>.</p>
+
+      <h2>The Karsten 99-Card Formula</h2>
+      <div class="formula">Lands = 31.42 + (3.13 &times; Average Spell MV) &minus; (0.28 &times; Cheap Ramp or Draw)</div>
+      <p>Lower-curve decks with early mana rocks, mana dorks, and cantrips can safely trim lands, while higher-curve decks need more sources to hit land drops on schedule.</p>
+
+      <h2>How Land-Sculptor Scores Your Mana Base</h2>
+      <ul>
+        <li><strong>Two-Pass Color Source Counting:</strong> Maps the actual basic land subtypes in your deck (basics, shocks, duals, triomes, and MDFC back-face lands) so fetchlands accurately credit virtual colors.</li>
+        <li><strong>Identity-Safe Rainbow Lands:</strong> Clamps lands like <em>Command Tower</em> to your Commander's true color identity.</li>
+        <li><strong>Budget &amp; Tapland Controls:</strong> Filter candidates by price ceiling and Bracket compliance before applying changes.</li>
+        <li><strong>Exact Hypergeometric Odds:</strong> Check your opener land odds (2&ndash;3 and 2&ndash;4 lands) and probability of hitting &ge;3 by turn 3, &ge;4 by turn 4, and &ge;5 by turn 5.</li>
+      </ul>
+
+      <div class="cta">
+        <strong style="font-size:18px;">Build a better mana base offline</strong>
+        <p>Import your nonlands, click <strong>Land-Sculptor</strong>, and preview the exact ratio before applying.</p>
+        <a class="btn" href="./">Launch EDH Lite &rarr;</a>
+      </div>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="./">App</a>
+        <a href="./about.html">About</a>
+        <a href="./commander-bracket-checker.html">Bracket Checker</a>
+        <a href="./mtg-auto-land-builder.html">Land-Sculptor Guide</a>
+        <a href="./commander-combo-finder.html">Combo Finder</a>
+        <a href="./offline-mtg-deck-builder.html">Offline Deck Builder</a>
+      </div>
+      <p>EDH Lite is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Card data powered by Scryfall. Card prices provided by TCGplayer (via Scryfall), Card Kingdom, Mana Pool, and Cardmarket. Combo data powered by Commander Spellbook.</p>
+    </footer>
+  </div>
+</body>
+</html>

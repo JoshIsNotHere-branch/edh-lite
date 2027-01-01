@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline MTG Commander Deck Builder (No Login PWA) — EDH Lite</title>
+  <meta name="description" content="Build and test MTG Commander decks completely offline on your phone or desktop. EDH Lite is a free Progressive Web App with no account required — a fast companion to Moxfield, Archidekt, and ManaBox." />
+  <link rel="canonical" href="https://edhlite.app/offline-mtg-deck-builder.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EDH Lite" />
+  <meta property="og:title" content="Offline MTG Commander Deck Builder (No Login PWA)" />
+  <meta property="og:description" content="Zero cell service at your LGS? EDH Lite works offline on iOS, Android, and desktop with no account required." />
+  <meta property="og:url" content="https://edhlite.app/offline-mtg-deck-builder.html" />
+  <meta property="og:image" content="https://edhlite.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Offline MTG Commander Deck Builder (No Login PWA)" />
+  <meta name="twitter:description" content="Install EDH Lite as a PWA and brew Commander decks anywhere, even in airplane mode." />
+  <meta name="twitter:image" content="https://edhlite.app/og-image.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0f172a; --surface:#162235; --surface-2:#1e2d45; --border:#2a3c58; --text:#e2e8f0; --muted:#9eadbf; --accent:#38bdf8; --accent-dark:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:28px 20px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
+    .brand img { width:28px; height:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border-radius:8px; background:var(--accent-dark); color:#fff; text-decoration:none; font-weight:700; font-size:14px; border:1px solid rgba(56,189,248,.35); }
+    .btn:hover { background:#0369a1; }
+    h1 { font-size:clamp(26px,4vw,36px); line-height:1.2; margin:28px 0 12px; }
+    h2 { font-size:20px; margin:28px 0 10px; color:#f1f5f9; }
+    p, li { color:var(--muted); font-size:15.5px; }
+    strong { color:var(--text); }
+    .cta { margin:32px 0; padding:22px; background:linear-gradient(135deg,#13233a,#0f1c30); border:1px solid var(--border); border-radius:14px; text-align:center; }
+    .cta p { margin:8px 0 16px; }
+    footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .links { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; }
+    .links a { color:#7dd3fc; text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg?v=8" alt="EDH Lite icon" /><span>EDH Lite</span></a>
+      <a class="btn" href="./">Launch EDH Lite &rarr;</a>
+    </header>
+
+    <main>
+      <h1>An Offline MTG Commander Deck Builder That Works Anywhere</h1>
+      <p>Game stores, basements, and flights are notorious for dead cell signal. <strong>EDH Lite</strong> is built as a zero-login <strong>Progressive Web App (PWA)</strong> that keeps your decks, card search, combo checker, and sample hands running smoothly even in airplane mode.</p>
+
+      <h2>How to Install as an App</h2>
+      <ul>
+        <li><strong>iPhone / iPad (Safari):</strong> Open <code>edhlite.app</code>, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+        <li><strong>Android (Chrome):</strong> Open <code>edhlite.app</code>, tap the menu (<strong>&vellip;</strong>), then <strong>Install app</strong> / <strong>Add to Home screen</strong>.</li>
+        <li><strong>Desktop (Chrome / Edge):</strong> Click the install icon in the address bar to launch EDH Lite in its own standalone window.</li>
+      </ul>
+
+      <h2>Built to Pair With Your Favorite Sites</h2>
+      <p>Import existing lists from <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or <strong>EDHREC</strong>, tweak them offline, audit Brackets and combos, and export straight back out whenever you're back online.</p>
+
+      <div class="cta">
+        <strong style="font-size:18px;">Try EDH Lite with no sign-up</strong>
+        <p>Load it once online and brew anywhere afterward.</p>
+        <a class="btn" href="./">Open EDH Lite &rarr;</a>
+      </div>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="./">App</a>
+        <a href="./about.html">About</a>
+        <a href="./commander-bracket-checker.html">Bracket Checker</a>
+        <a href="./mtg-auto-land-builder.html">Land-Sculptor Guide</a>
+        <a href="./commander-combo-finder.html">Combo Finder</a>
+        <a href="./offline-mtg-deck-builder.html">Offline Deck Builder</a>
+      </div>
+      <p>EDH Lite is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Card data powered by Scryfall. Card prices provided by TCGplayer (via Scryfall), Card Kingdom, Mana Pool, and Cardmarket. Combo data powered by Commander Spellbook.</p>
+    </footer>
+  </div>
+</body>
+</html>

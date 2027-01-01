@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commander Bracket Checker (Dec. 2026 Rules) — EDH Lite</title>
+  <meta name="description" content="Free offline Commander Bracket checker for the Dec. 2026 rules. Audit all 59 Game Changers, Permanent Fast Mana limits, Mass Land Denial, extra turns, and 2-card combos." />
+  <link rel="canonical" href="https://edhlite.app/commander-bracket-checker.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EDH Lite" />
+  <meta property="og:title" content="Commander Bracket Checker (Dec. 2026 Rules) — EDH Lite" />
+  <meta property="og:description" content="Check your EDH deck against all 59 Game Changers, Permanent Fast Mana caps, Mass Land Denial, and 2-card combo floors — free and offline." />
+  <meta property="og:url" content="https://edhlite.app/commander-bracket-checker.html" />
+  <meta property="og:image" content="https://edhlite.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Commander Bracket Checker (Dec. 2026 Rules)" />
+  <meta name="twitter:description" content="Audit Game Changers, Fast Mana, MLD, extra turns, and 2-card combos instantly in EDH Lite." />
+  <meta name="twitter:image" content="https://edhlite.app/og-image.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How many Game Changers are allowed in Bracket 3 vs Bracket 4?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Under the Dec. 2026 rules audited by EDH Lite, Bracket 3 allows up to 3 Game Changers with 0 Permanent Fast Mana Game Changers and no active 2-card combos. Bracket 4 allows up to 6 Game Changers (including up to 3 Permanent Fast Mana Game Changers) and permits 2-card combos and extra turns."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What if a 2-card combo in my deck is accidental?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "EDH Lite lets you mark any detected 2-card combo as ignored/accidental so it does not automatically force a Bracket 4 floor on your deck."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#0f172a; --surface:#162235; --surface-2:#1e2d45; --border:#2a3c58; --text:#e2e8f0; --muted:#9eadbf; --accent:#38bdf8; --accent-dark:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:28px 20px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
+    .brand img { width:28px; height:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border-radius:8px; background:var(--accent-dark); color:#fff; text-decoration:none; font-weight:700; font-size:14px; border:1px solid rgba(56,189,248,.35); }
+    .btn:hover { background:#0369a1; }
+    h1 { font-size:clamp(26px,4vw,36px); line-height:1.2; margin:28px 0 12px; }
+    h2 { font-size:20px; margin:28px 0 10px; color:#f1f5f9; }
+    p, li, td, th { color:var(--muted); font-size:15px; }
+    strong { color:var(--text); }
+    table { width:100%; border-collapse:collapse; margin:16px 0; background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--border); }
+    th { background:var(--surface-2); color:var(--text); font-size:13.5px; }
+    tr:last-child td { border-bottom:0; }
+    .cta { margin:32px 0; padding:22px; background:linear-gradient(135deg,#13233a,#0f1c30); border:1px solid var(--border); border-radius:14px; text-align:center; }
+    .cta p { margin:8px 0 16px; }
+    footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .links { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; }
+    .links a { color:#7dd3fc; text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg?v=8" alt="EDH Lite icon" /><span>EDH Lite</span></a>
+      <a class="btn" href="./">Check Your Deck &rarr;</a>
+    </header>
+
+    <main>
+      <h1>Commander Bracket Checker (Dec. 2026 Rules)</h1>
+      <p>Paste any Moxfield, Archidekt, ManaBox, or plain-text Commander list into <strong>EDH Lite</strong> to instantly audit its Bracket floor, Game Changers, Permanent Fast Mana, Mass Land Denial (MLD), extra-turn spells, and 2-card combos — completely free and offline.</p>
+
+      <h2>Dec. 2026 Bracket Breakdown</h2>
+      <table>
+        <thead>
+          <tr><th>Bracket</th><th>Game Changers</th><th>Fast Mana GCs</th><th>2-Card Combos</th><th>MLD</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>B1 / B2</strong></td><td>0</td><td>0</td><td>0 active</td><td>0</td></tr>
+          <tr><td><strong>B3</strong></td><td>&le; 3</td><td>0</td><td>0 active</td><td>0</td></tr>
+          <tr><td><strong>B4</strong></td><td>&le; 6</td><td>&le; 3</td><td>Allowed</td><td>0</td></tr>
+          <tr><td><strong>B5</strong></td><td>Unlimited</td><td>Unlimited</td><td>Allowed</td><td>Allowed</td></tr>
+        </tbody>
+      </table>
+
+      <h2>What EDH Lite Audits Automatically</h2>
+      <ul>
+        <li><strong>All 59 Game Changers:</strong> Grouped into Permanent Fast Mana (12), Disruption (17), Tutors (15), Resource Advantage (11), and Combo Pieces (4).</li>
+        <li><strong>2-Card Combo Floor:</strong> Powered by an offline Commander Spellbook index — mark accidental combos as ignored if you don't run them intentionally.</li>
+        <li><strong>Extra-Turn Density:</strong> Flags repeated extra-turn intent (such as multiple extra-turn spells or recursion loops) in lower Brackets.</li>
+        <li><strong>Mass Land Denial:</strong> Detects MLD staples and oracle text patterns automatically.</li>
+        <li><strong>Cut Aid Bracket Focus:</strong> Ranks flagged cards at the top when you want to trim a deck down to a lower Bracket.</li>
+      </ul>
+
+      <div class="cta">
+        <strong style="font-size:18px;">Audit your deck in seconds</strong>
+        <p>Import a list by URL, text, or CSV — no account needed.</p>
+        <a class="btn" href="./">Open EDH Lite Bracket Checker &rarr;</a>
+      </div>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="./">App</a>
+        <a href="./about.html">About</a>
+        <a href="./commander-bracket-checker.html">Bracket Checker</a>
+        <a href="./mtg-auto-land-builder.html">Land-Sculptor Guide</a>
+        <a href="./commander-combo-finder.html">Combo Finder</a>
+        <a href="./offline-mtg-deck-builder.html">Offline Deck Builder</a>
+      </div>
+      <p>EDH Lite is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Card data powered by Scryfall. Card prices provided by TCGplayer (via Scryfall), Card Kingdom, Mana Pool, and Cardmarket. Combo data powered by Commander Spellbook.</p>
+    </footer>
+  </div>
+</body>
+</html>

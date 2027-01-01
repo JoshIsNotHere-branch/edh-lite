@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commander Combo Finder (Offline Spellbook) — EDH Lite</title>
+  <meta name="description" content="Find infinite combos and 1-card-away combos in your MTG Commander deck using EDH Lite's offline 134k+ Commander Spellbook index. Free, instant, no login." />
+  <link rel="canonical" href="https://edhlite.app/commander-combo-finder.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="EDH Lite" />
+  <meta property="og:title" content="Commander Combo Finder (Offline Spellbook) — EDH Lite" />
+  <meta property="og:description" content="Scan your EDH deck for active combos and 1-card-away combos offline in milliseconds." />
+  <meta property="og:url" content="https://edhlite.app/commander-combo-finder.html" />
+  <meta property="og:image" content="https://edhlite.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Commander Combo Finder (Offline Spellbook)" />
+  <meta name="twitter:description" content="Check 134k+ Commander combos offline with 1-card-away suggestions." />
+  <meta name="twitter:image" content="https://edhlite.app/og-image.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0f172a; --surface:#162235; --surface-2:#1e2d45; --border:#2a3c58; --text:#e2e8f0; --muted:#9eadbf; --accent:#38bdf8; --accent-dark:#0284c7; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:860px; margin:0 auto; padding:28px 20px 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:800; font-size:18px; }
+    .brand img { width:28px; height:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border-radius:8px; background:var(--accent-dark); color:#fff; text-decoration:none; font-weight:700; font-size:14px; border:1px solid rgba(56,189,248,.35); }
+    .btn:hover { background:#0369a1; }
+    h1 { font-size:clamp(26px,4vw,36px); line-height:1.2; margin:28px 0 12px; }
+    h2 { font-size:20px; margin:28px 0 10px; color:#f1f5f9; }
+    p, li { color:var(--muted); font-size:15.5px; }
+    strong { color:var(--text); }
+    .cta { margin:32px 0; padding:22px; background:linear-gradient(135deg,#13233a,#0f1c30); border:1px solid var(--border); border-radius:14px; text-align:center; }
+    .cta p { margin:8px 0 16px; }
+    footer { margin-top:42px; padding-top:20px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+    .links { display:flex; flex-wrap:wrap; gap:10px 18px; margin-bottom:14px; }
+    .links a { color:#7dd3fc; text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="./icon.svg?v=8" alt="EDH Lite icon" /><span>EDH Lite</span></a>
+      <a class="btn" href="./">Find Combos &rarr;</a>
+    </header>
+
+    <main>
+      <h1>Commander Combo Finder (Powered Offline by Commander Spellbook)</h1>
+      <p><strong>EDH Lite</strong> compacts Commander Spellbook's variant database into a fast, local browser index so you can check every active combo and near-miss combo in your deck — even with zero cell service.</p>
+
+      <h2>What You Can Check</h2>
+      <ul>
+        <li><strong>Active Deck Combos:</strong> Automatically detects complete combos across your Commander(s) and 99, flagging 2-card combos that affect your Bracket floor.</li>
+        <li><strong>1-Card-Away Suggestions:</strong> Surfaces which single missing card completes a combo already sitting inside your list.</li>
+        <li><strong>Accidental-Combo Ignore Toggle:</strong> Mark an unintentional 2-card interaction as ignored so it stops forcing a Bracket 4 floor.</li>
+        <li><strong>On-Demand Steps:</strong> Expanding any combo lazy-loads its full step-by-step walkthrough from Commander Spellbook when online.</li>
+      </ul>
+
+      <div class="cta">
+        <strong style="font-size:18px;">Check your deck for combos now</strong>
+        <p>Instant offline scanning — paste your decklist and open <strong>Combos</strong>.</p>
+        <a class="btn" href="./">Launch EDH Lite &rarr;</a>
+      </div>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="./">App</a>
+        <a href="./about.html">About</a>
+        <a href="./commander-bracket-checker.html">Bracket Checker</a>
+        <a href="./mtg-auto-land-builder.html">Land-Sculptor Guide</a>
+        <a href="./commander-combo-finder.html">Combo Finder</a>
+        <a href="./offline-mtg-deck-builder.html">Offline Deck Builder</a>
+      </div>
+      <p>EDH Lite is unofficial Fan Content permitted under the Wizards of the Coast Fan Content Policy. Card data powered by Scryfall. Card prices provided by TCGplayer (via Scryfall), Card Kingdom, Mana Pool, and Cardmarket. Combo data powered by Commander Spellbook.</p>
+    </footer>
+  </div>
+</body>
+</html>
