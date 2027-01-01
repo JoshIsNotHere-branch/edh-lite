@@ -15931,7 +15931,11 @@
           deck.commanders = [];
           deck.main = [];
           deck.sideboard = [];
+          deck.printOverrides = Object.create(null);
           deck.roleOverrides = Object.create(null);
+          deck.roleTargets = Object.create(null);
+          deck.targetBracket = 0;
+          deck.bracketGuardrail = false;
           deck.ignoredCombos = [];
           deck.rulebreakerColor = '';
           if (hasExplicitTitle && /^My Commander Deck$|^Untitled Deck$|^New Deck/i.test(deck.name)) {
