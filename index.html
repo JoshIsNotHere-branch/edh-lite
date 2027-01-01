@@ -5520,7 +5520,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.2</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.3</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5632,6 +5632,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.3:</strong> Fixed <strong>Archidekt</strong> text import dropping cards with short category tags (e.g. <code>[Land]</code>, <code>[Stax]</code>, <code>[Copy]</code>, <code>[Drain]</code>, <code>[Burn]</code>, <code>[Pump]</code>, <code>[Untap]</code>) or apostrophes in color labels (e.g. <code>^Don't Have,#f47373^</code>).</li>
             <li><strong>v1.0.2:</strong> Import now defaults <strong>Destination</strong> to <strong>Replace Current Deck</strong> when the active deck is empty (keeping <strong>Create as New Deck</strong> when it has cards).</li>
             <li><strong>v1.0.1:</strong> Fixed <strong>Moxfield</strong> text import failing to promote the Line 1 Commander when the paste also includes a <code>SIDEBOARD:</code> section.</li>
             <li><strong>v1.0.0:</strong> Initial public release of <strong>EDH Lite</strong> on <strong>edhlite.app</strong> — offline-first Commander deck builder with Scryfall-syntax search, Dec. 2026 Brackets &amp; 59 Game Changers, 134k+ offline Commander Spellbook combos (with 1-card-away suggestions), Land-Sculptor, Cut Aid (selected candidates pinned at top), automatic role tagging &amp; custom roles, hypergeometric odds &amp; London Mulligan tester, 4-provider price switching, typo-healing imports, and Deck Card Studio PNG exports.</li>
@@ -5657,7 +5658,7 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.2';
+      const APP_SHELL_VERSION = 'v1.0.3';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -14706,10 +14707,14 @@
 
       function cleanImportedCardName(rawName) {
         let s = String(rawName || '').trim();
-        // Strip Archidekt ^Label,#Hex^ color annotations first
-        s = s.replace(/\s+\^[A-Za-z0-9,_# -]+\^\s*/g, ' ');
-        // Strip trailing Archidekt [Category] / [Commander{top}] / [Maybeboard{noDeck}] tags (>5 chars or containing { } , spaces)
-        s = s.replace(/(?:\s+\[(?:[^\[\]]*[{} ,][^\[\]]*|[A-Za-z_/'-]{6,})\])+\s*$/g, '');
+        // Strip Archidekt ^Label,#Hex^ color annotations first (allow apostrophes & punctuation inside label)
+        s = s.replace(/\s+\^[^^]+\^\s*/g, ' ');
+        // Strip trailing Archidekt [Category] / [Commander{top}] / [Maybeboard{noDeck}] tags (any bracket after (SET), or >5 chars / containing { } , spaces)
+        if (/\([A-Za-z0-9]{2,7}\)/.test(s)) {
+          s = s.replace(/(?:\s+\[[^\[\]]+\])+\s*$/g, '');
+        } else {
+          s = s.replace(/(?:\s+\[(?:[^\[\]]*[{} ,][^\[\]]*|[A-Za-z_/'-]{6,})\])+\s*$/g, '');
+        }
         // Strip foil/etched markers (*F*, *E*, (F), [F])
         s = s.replace(/\s*\*[FE]\*\s*/gi, ' ').replace(/\s+\([FE]\)\s*$/i, '').trim();
         // Strip trailing (SET) CollectorNumber (e.g. "(TSR) 318", "(PLST) CMA-30", "(PMOM) 58p", "(SLD) 2699")
@@ -14950,8 +14955,8 @@
 
           const tags = activeHeaderRole ? [activeHeaderRole] : [];
 
-          // Extract Archidekt ^Label,#Hex^ annotations
-          line = line.replace(/\s+\^([A-Za-z0-9,_# -]+)\^/g, (_, rawCaret) => {
+          // Extract Archidekt ^Label,#Hex^ annotations (allow apostrophes & punctuation inside label)
+          line = line.replace(/\s+\^([^^]+)\^/g, (_, rawCaret) => {
             const lbl = String(rawCaret || '').split(',')[0].trim();
             const rid = mapTagToRoleId(lbl);
             if (rid && !tags.includes(rid)) tags.push(rid);
@@ -14979,8 +14984,10 @@
             const bm = line.match(/\s+\[([^\[\]]+)\]\s*$/);
             if (!bm) break;
             const inner = bm[1].trim();
-            const isSetBracket = /^[A-Za-z0-9]{2,5}(?::[A-Za-z0-9★†☆._-]+)?$/.test(inner)
-              && !/^(ramp|draw|wipe|tutor|combo)$/i.test(inner);
+            const hasPriorSetParen = /\([A-Za-z0-9]{2,7}\)/.test(line.slice(0, bm.index));
+            const isSetBracket = !hasPriorSetParen
+              && /^[A-Za-z0-9]{2,5}(?::[A-Za-z0-9★†☆._-]+)?$/.test(inner)
+              && !/^(ramp|draw|wipe|tutor|combo|land|lands|stax|copy|drain|burn|pump|untap|hate|blink|mill|theft|wheel|fog|tax|buff|aura|equip|lord|aggro)$/i.test(inner);
             if (isSetBracket) break;
 
             peeledBracket = true;
