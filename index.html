@@ -15968,8 +15968,20 @@
           if (Array.isArray(tags) && tags.length) {
             const key = normCardKey(card.name);
             if (key && !FORBIDDEN_PROTO_KEYS.has(key)) {
+              let effectiveTags = [...tags];
+              // Sites like Archidekt group board wipes under a generic "Removal" tag — upgrade/supplement with "wipe" when auto-detection identifies a wipe
+              if (effectiveTags.includes('removal') && !effectiveTags.includes('wipe')) {
+                const autoRoles = autoDetectRoles(card, deck);
+                if (autoRoles.includes('wipe')) {
+                  if (!autoRoles.includes('removal')) {
+                    effectiveTags = effectiveTags.map((t) => (t === 'removal' ? 'wipe' : t));
+                  } else {
+                    effectiveTags.push('wipe');
+                  }
+                }
+              }
               const baseTags = Array.isArray(appState.globalRoleOverrides[key]) ? appState.globalRoleOverrides[key] : [];
-              appState.globalRoleOverrides[key] = [...new Set([...baseTags, ...tags].filter((rid) => isValidRoleId(rid)))];
+              appState.globalRoleOverrides[key] = [...new Set([...baseTags, ...effectiveTags].filter((rid) => isValidRoleId(rid)))];
             }
           }
           if (sec === 'cmdr') {
