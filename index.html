@@ -5520,7 +5520,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.3</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.4</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5632,6 +5632,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.4:</strong> Skipped <strong>Archidekt</strong> non-deck token lines (<code>[Tokens &amp; Extras{noDeck}]</code>) during text import so tokens no longer clutter the Sideboard.</li>
             <li><strong>v1.0.3:</strong> Fixed <strong>Archidekt</strong> text import dropping cards with short category tags (e.g. <code>[Land]</code>, <code>[Stax]</code>, <code>[Copy]</code>, <code>[Drain]</code>, <code>[Burn]</code>, <code>[Pump]</code>, <code>[Untap]</code>) or apostrophes in color labels (e.g. <code>^Don't Have,#f47373^</code>).</li>
             <li><strong>v1.0.2:</strong> Import now defaults <strong>Destination</strong> to <strong>Replace Current Deck</strong> when the active deck is empty (keeping <strong>Create as New Deck</strong> when it has cards).</li>
             <li><strong>v1.0.1:</strong> Fixed <strong>Moxfield</strong> text import failing to promote the Line 1 Commander when the paste also includes a <code>SIDEBOARD:</code> section.</li>
@@ -5658,7 +5659,7 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.3';
+      const APP_SHELL_VERSION = 'v1.0.4';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -14979,6 +14980,7 @@
 
           // Peel trailing square-bracket category annotations (without stripping 2-5 char [SET] or [SET:123] codes!)
           let peeledBracket = true;
+          let skipTokenLine = false;
           while (peeledBracket) {
             peeledBracket = false;
             const bm = line.match(/\s+\[([^\[\]]+)\]\s*$/);
@@ -14996,7 +14998,9 @@
               const cleanSeg = seg.replace(/\{[^}]*\}/g, '').trim();
               const hasTop = /\{top\}/i.test(seg);
               const hasNoDeck = /\{nodeck\}/i.test(seg);
-              if (/^commanders?(?::.*)?$/i.test(cleanSeg) || (hasTop && /^cmdr|commander/i.test(cleanSeg))) {
+              if (/^tokens?\s*(?:&|and|\/)\s*extras?$/i.test(cleanSeg)) {
+                skipTokenLine = true;
+              } else if (/^commanders?(?::.*)?$/i.test(cleanSeg) || (hasTop && /^cmdr|commander/i.test(cleanSeg))) {
                 lineSec = 'cmdr';
                 sawInlineCmdrMarker = true;
               } else if (/^(sideboard|maybeboard|considering)$/i.test(cleanSeg) || hasNoDeck) {
@@ -15007,6 +15011,7 @@
               }
             });
           }
+          if (skipTokenLine) return;
 
           const m = line.match(/^(\d+)x?\s+(.+)$/i);
           let qty = 1;
