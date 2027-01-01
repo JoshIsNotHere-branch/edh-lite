@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'edh-lite-shell-v1.0.2';
+const SHELL_CACHE = 'edh-lite-shell-v1.0.1';
 const SYM_CACHE = 'edh-lite-symbols-v1';
 const ART_CACHE = 'edh-lite-art-v1';
 const MAX_ART_ENTRIES = 350;
