@@ -5526,7 +5526,10 @@
               <strong class="opt-label">Report a Bug</strong>
               <span class="opt-sub">Spot an issue or have feedback? Email dev@edhlite.app</span>
             </div>
-            <a href="mailto:dev@edhlite.app?subject=EDH%20Lite%20Bug%20Report" class="btn btn-sm" style="text-decoration:none;">Email Dev</a>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              <button id="copyBugEmailBtn" type="button" class="btn btn-sm">Copy Email</button>
+              <a href="mailto:dev@edhlite.app?subject=EDH%20Lite%20Bug%20Report" class="btn btn-sm" style="text-decoration:none;">Email Dev</a>
+            </div>
           </div>
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
@@ -19406,6 +19409,17 @@
       const openChangelogBtn = $('openChangelogModalBtn');
       if (openChangelogBtn) {
         openChangelogBtn.addEventListener('click', () => openModalById('changelogModal'));
+      }
+      const copyBugEmailBtn = $('copyBugEmailBtn');
+      if (copyBugEmailBtn) {
+        copyBugEmailBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('dev@edhlite.app');
+            showToast('Copied dev@edhlite.app');
+          } catch (_) {
+            showToast('Email: dev@edhlite.app');
+          }
+        });
       }
       ['guideModal', 'changelogModal'].forEach((mid) => {
         const mEl = $(mid);
