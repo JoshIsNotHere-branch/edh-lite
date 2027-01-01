@@ -5520,7 +5520,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.0</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.1</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5632,6 +5632,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.1:</strong> Switched deck import proxy URL to <code>https://api.edhlite.app</code>.</li>
             <li><strong>v1.0.0:</strong> Initial public release of <strong>EDH Lite</strong> on <strong>edhlite.app</strong> — offline-first Commander deck builder with Scryfall-syntax search, Dec. 2026 Brackets &amp; 59 Game Changers, 134k+ offline Commander Spellbook combos (with 1-card-away suggestions), Land-Sculptor, Cut Aid (selected candidates pinned at top), automatic role tagging &amp; custom roles, hypergeometric odds &amp; London Mulligan tester, 4-provider price switching, typo-healing imports, and Deck Card Studio PNG exports.</li>
           </ul>
         </div>
@@ -5655,7 +5656,7 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.0';
+      const APP_SHELL_VERSION = 'v1.0.1';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -15192,7 +15193,7 @@
 
       // Optional Cloudflare Worker proxy base URL (see cloudflare-worker/README.md).
       // Leave empty to use existing direct/public relay fallbacks; set after deploying the Worker.
-      const IMPORT_PROXY_URL = 'https://square-night-da30.josh-leftski.workers.dev';
+      const IMPORT_PROXY_URL = 'https://api.edhlite.app';
 
       async function fetchViaProxyWorkerWithMeta(targetUrl, expectJson = true, timeoutMs = 10000) {
         const base = String(IMPORT_PROXY_URL || '').trim().replace(/\/+$/, '');
