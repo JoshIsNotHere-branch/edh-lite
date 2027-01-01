@@ -663,6 +663,7 @@
     .filter-blind-wrap.partial {
       overflow-y: auto;
       overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding-right: 2px;
     }
     .filter-blind-wrap.partial .filters-stack {
@@ -748,6 +749,8 @@
       gap: 4px;
       max-height: 46vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       padding-right: 2px;
     }
 
@@ -3985,7 +3988,7 @@
       .chk-inline { font-size: 13px; gap: 5px; }
 
       /* Filter Blind & Accordions scaled for thumb comfort while always leaving Search Results peeking below! */
-      .filters-stack { max-height: min(35dvh, 245px); }
+      .filters-stack { max-height: min(44dvh, 340px); }
       .filter-blind-handle { height: 31px; padding: 0 10px; margin-top: 6px; }
       .blind-summary, .blind-action { font-size: 12.5px; }
       .blind-grip { width: 38px; height: 4.5px; }
@@ -8631,6 +8634,8 @@
         if (nextOpen) {
           wrap.classList.remove('partial');
           wrap.scrollTop = 0;
+          const fs = wrap.querySelector('.filters-stack');
+          if (fs) fs.scrollTop = 0;
         }
         const fullH = inner.scrollHeight;
         ui.filterBlindOpen = nextOpen;
@@ -8761,6 +8766,8 @@
         if (nextOpen) {
           wrap.classList.remove('partial');
           wrap.scrollTop = 0;
+          const fs = wrap.querySelector('.filters-stack');
+          if (fs) fs.scrollTop = 0;
         }
         const fullH = inner.scrollHeight;
         ui.deckBlindOpen = nextOpen;
