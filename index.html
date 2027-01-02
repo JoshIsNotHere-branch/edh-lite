@@ -41,6 +41,12 @@
   <meta id="themeColorMeta" name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json?v=9" />
   <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <link rel="preload" href="./staple-roles.js?v=2" as="script" />
+  <link rel="preload" href="./offline-engine.js?v=38" as="script" />
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
+  <link rel="preconnect" href="https://api.scryfall.com" crossorigin />
+  <link rel="preconnect" href="https://cards.scryfall.io" crossorigin />
+  <link rel="preconnect" href="https://svgs.scryfall.io" crossorigin />
   <style>
     :root {
       color-scheme: dark;
@@ -791,6 +797,13 @@
     }
     details.filter-box summary::-webkit-details-marker { display: none; }
     .sum-left { display: inline-flex; align-items: center; gap: 5px; min-width: 0; line-height: 1.28; }
+    .sum-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
     .sum-badge {
       font-size: 11px;
       font-weight: 600;
@@ -800,6 +813,45 @@
       color: var(--accent-text);
       border: 1px solid var(--accent);
       flex-shrink: 0;
+    }
+    .sum-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sum-clear-btn:hover {
+      background: var(--danger-soft, rgba(239, 68, 68, 0.14));
+      border-color: var(--danger, #ef4444);
+      color: var(--danger, #ef4444);
+    }
+    .sync-spin-inline {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: -2px;
+      animation: connSpin 0.8s linear infinite;
+    }
+    .odds-footnote {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
     }
     .filter-body {
       padding: 7px 8px 8px;
@@ -5045,6 +5097,14 @@
       </span>
     </div>
 
+    <!-- First-Load Card Database Sync Banner -->
+    <div id="dbSyncBanner" class="tab-gov-bar" role="status" aria-live="polite" hidden>
+      <span class="tab-gov-msg"><span id="dbSyncSpin" class="sync-spin-inline" aria-hidden="true"></span><span id="dbSyncMsg">Loading all cards… prioritizing ramp (MV 1–3) first</span></span>
+      <span class="tab-gov-actions">
+        <button id="dbSyncDismissBtn" type="button" class="btn btn-sm" style="height:25px;font-size:11.5px;padding:0 8px;" aria-label="Dismiss card sync notice">×</button>
+      </span>
+    </div>
+
     <!-- Mobile 3-Tab Switcher -->
     <div class="mobile-tabs">
       <button id="tabSearchBtn" type="button" class="active">Search</button>
@@ -5070,7 +5130,10 @@
             <details class="filter-box" id="colorFilterBox">
               <summary>
                 <span class="sum-left">▸ Color</span>
-                <span id="colorBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="colorBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="color" title="Reset Color filter" aria-label="Reset Color filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="seg-row">
@@ -5096,7 +5159,10 @@
             <details class="filter-box" id="producesFilterBox">
               <summary>
                 <span class="sum-left">▸ Produces</span>
-                <span id="producesBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="producesBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="produces" title="Reset Produces filter" aria-label="Reset Produces filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="seg-row">
@@ -5114,7 +5180,10 @@
             <details class="filter-box" id="typeFilterBox">
               <summary>
                 <span class="sum-left">▸ Type</span>
-                <span id="typeBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="typeBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="type" title="Reset Type filter" aria-label="Reset Type filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="seg-group" id="typeOpSeg">
@@ -5130,7 +5199,10 @@
             <details class="filter-box" id="setsFilterBox">
               <summary>
                 <span class="sum-left">▸ Sets</span>
-                <span id="setsBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="setsBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="sets" title="Reset Sets filter" aria-label="Reset Sets filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="sets-toolbar">
@@ -5148,7 +5220,10 @@
             <details class="filter-box" id="rarityFilterBox">
               <summary>
                 <span class="sum-left">▸ Rarity</span>
-                <span id="rarityBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="rarityBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="rarity" title="Reset Rarity filter" aria-label="Reset Rarity filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="pill-row" id="rarityButtons">
@@ -5164,9 +5239,18 @@
             <details class="filter-box" id="roleFilterBox">
               <summary>
                 <span class="sum-left">▸ Role</span>
-                <span id="roleBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="roleBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="role" title="Reset Role filter" aria-label="Reset Role filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
+                <div class="seg-row">
+                  <div class="seg-group" id="roleOpSeg">
+                    <button type="button" data-val="or" class="active">OR</button>
+                    <button type="button" data-val="and">AND</button>
+                  </div>
+                </div>
                 <div class="pill-row" id="roleButtons"></div>
               </div>
             </details>
@@ -5175,7 +5259,10 @@
             <details class="filter-box" id="statsFilterBox">
               <summary>
                 <span class="sum-left">▸ Mana Value / Power / Toughness / Price</span>
-                <span id="statsBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="statsBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="stats" title="Reset MV/Power/Toughness/Price filters" aria-label="Reset MV/Power/Toughness/Price filters" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="stat-grid">
@@ -5269,7 +5356,10 @@
             <details class="filter-box" id="gcFilterBox">
               <summary>
                 <span class="sum-left">▸ Bracket / Game Changers</span>
-                <span id="gcBadge" class="sum-badge" hidden></span>
+                <span class="sum-badge-wrap">
+                  <span id="gcBadge" class="sum-badge" hidden></span>
+                  <button type="button" class="sum-clear-btn" data-clear-filter="gc" title="Reset Bracket/Game Changers filter" aria-label="Reset Bracket/Game Changers filter" hidden>×</button>
+                </span>
               </summary>
               <div class="filter-body">
                 <div class="filter-subhead">Game Changers (Dec. 2026 · 59 cards)</div>
@@ -5492,6 +5582,7 @@
             </div>
             <div id="oddsCalcSummary" style="font-size:11.5px;font-weight:650;color:var(--text);"></div>
             <div id="oddsTurnStrip" class="odds-turn-strip"></div>
+            <div id="oddsFootnote" class="odds-footnote">* Calculations always assume a full 99-card library (98 with two Commanders), regardless of current deck size.</div>
           </div>
         </div>
       </section>
@@ -6479,7 +6570,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastActionBtn" type="button" class="toast-action" hidden></button></div>
 
   <script src="./staple-roles.js?v=2"></script>
-  <script src="./offline-engine.js?v=37"></script>
+  <script src="./offline-engine.js?v=38"></script>
   <script>
     (() => {
       'use strict';
@@ -7435,6 +7526,7 @@
         selectedTypes: new Set(),
         selectedSets: new Set(),
         selectedRarities: new Set(),
+        roleOp: 'or',
         selectedRoles: new Set(),
         gcFilterMode: null, // null | 'only' | 'fast' | 'exclude'
         bracketPoolFilter: 0, // 0 | 2 | 3 | 4
@@ -7572,6 +7664,7 @@
         rarityButtons: $('rarityButtons'),
         rarityBadge: $('rarityBadge'),
 
+        roleOpSeg: $('roleOpSeg'),
         roleButtons: $('roleButtons'),
         roleBadge: $('roleBadge'),
 
@@ -9111,6 +9204,9 @@
         els.typeOpSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.val === ui.typeOp));
         els.typeButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.selectedTypes.has(b.dataset.type)));
         els.rarityButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.selectedRarities.has(b.dataset.rarity)));
+        if (els.roleOpSeg) {
+          els.roleOpSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.val === ui.roleOp));
+        }
         if (els.roleButtons) {
           const allRoles = getAllRoles();
           const curIds = [...els.roleButtons.querySelectorAll('.chip-btn')].map((b) => b.dataset.role).join(',');
@@ -9185,7 +9281,9 @@
           if (roleArr.length) {
             const allR = getAllRoles();
             const labels = roleArr.map((rid) => allR.find((r) => r.id === rid)?.label || rid);
-            els.roleBadge.textContent = previewList(labels, 3);
+            els.roleBadge.textContent = labels.length <= 3
+              ? labels.join(ui.roleOp === 'and' ? ' + ' : ' / ')
+              : `${labels.slice(0, 3).join(ui.roleOp === 'and' ? ' + ' : ' / ')}, +${labels.length - 3}`;
           }
         }
 
@@ -9217,13 +9315,27 @@
           (statParts.length ? 1 : 0) +
           (gcLabels.length ? 1 : 0);
 
+        const clearVis = {
+          color: Boolean(cCount || locked),
+          produces: Boolean(pCount),
+          type: Boolean(tCount),
+          sets: Boolean(sArr.length),
+          rarity: Boolean(rArr.length),
+          role: Boolean(roleArr.length),
+          stats: Boolean(statParts.length),
+          gc: Boolean(gcLabels.length)
+        };
+        document.querySelectorAll('.sum-clear-btn[data-clear-filter]').forEach((btn) => {
+          btn.hidden = !clearVis[btn.dataset.clearFilter];
+        });
+
         updateFilterBlindHandleUI(activeGroups);
       }
 
       const UNIFIED_GROUP_OPTIONS = [
         { id: 'type', short: 'Type', label: 'Card Type', sub: 'Creatures, Instants, Artifacts, Lands…' },
         { id: 'role', short: 'Role', label: 'Role', sub: 'Ramp, Draw, Removal & custom roles' },
-        { id: 'mv', short: 'MV', label: 'Mana Value', sub: 'Mana Value 0, 1, 2… + Lands' },
+        { id: 'mv', short: 'MV', label: 'Mana Value', sub: 'Lands, then Mana Value 0, 1, 2…' },
         { id: 'color', short: 'Color', label: 'Color', sub: 'W, U, B, R, G, Multicolor & Colorless' },
         { id: 'none', short: 'None', label: 'None (Flat List)', sub: 'Single continuous sorted list' }
       ];
@@ -9775,6 +9887,7 @@
         ui.typeOp = 'and';
         ui.selectedSets.clear();
         ui.selectedRarities.clear();
+        ui.roleOp = 'or';
         ui.selectedRoles.clear();
         ui.gcFilterMode = null;
         ui.bracketPoolFilter = 0;
@@ -10164,7 +10277,7 @@
         }
 
         if (mode === 'mv') {
-          const mvOrder = ['Mana Value 0', 'Mana Value 1', 'Mana Value 2', 'Mana Value 3', 'Mana Value 4', 'Mana Value 5', 'Mana Value 6', 'Mana Value 7+', 'Lands'];
+          const mvOrder = ['Lands', 'Mana Value 0', 'Mana Value 1', 'Mana Value 2', 'Mana Value 3', 'Mana Value 4', 'Mana Value 5', 'Mana Value 6', 'Mana Value 7+'];
           const groups = Object.fromEntries(mvOrder.map((k) => [k, []]));
           entries.forEach((e) => {
             const frontType = getFace(e.card, 0).type_line || e.card?.type_line || '';
@@ -13169,8 +13282,18 @@
         return 'low';
       }
 
+      function getOddsLibrarySize(deck = activeDeck(), st = null) {
+        const rb = getRulebreakerInfo(deck);
+        const minLib = deck.commanders.length === 2 ? 98 : 99;
+        if (rb && rb.noMaxDeckSize) {
+          const libSize = st?.libSize ?? deck.main.reduce((s, e) => s + e.qty, 0);
+          return Math.max(minLib, libSize);
+        }
+        return minLib;
+      }
+
       function getOddsPresets(st, deck = activeDeck()) {
-        const N = st.libSize > 0 ? st.libSize : 99;
+        const N = getOddsLibrarySize(deck, st);
         const customPresets = (appState.customRoles || []).map((c) => ({
           id: `role_${c.id}`,
           label: `${c.label} (${st.libRoleCounts[c.id] || 0})`,
@@ -13181,9 +13304,9 @@
         return [
           { id: 'lands', label: `Lands (${st.libEffectiveLands}/${N})`, K: st.libEffectiveLands, want: 2, turn: 0 },
           { id: 'early_ramp', label: `Early Ramp ≤2 MV (${st.libEarlyRamp})`, K: st.libEarlyRamp, want: 1, turn: 0 },
-          { id: 'all_ramp', label: `All Ramp in 99 (${st.libRoleCounts.ramp || 0})`, K: st.libRoleCounts.ramp || 0, want: 1, turn: 0 },
+          { id: 'all_ramp', label: `All Ramp in ${N} (${st.libRoleCounts.ramp || 0})`, K: st.libRoleCounts.ramp || 0, want: 1, turn: 0 },
           { id: 'early_draw', label: `Early Draw ≤3 MV (${st.libEarlyDraw})`, K: st.libEarlyDraw, want: 1, turn: 0 },
-          { id: 'draw', label: `All Card Draw in 99 (${st.libRoleCounts.draw || 0})`, K: st.libRoleCounts.draw || 0, want: 1, turn: 0 },
+          { id: 'draw', label: `All Card Draw in ${N} (${st.libRoleCounts.draw || 0})`, K: st.libRoleCounts.draw || 0, want: 1, turn: 0 },
           { id: 'interaction', label: `Interaction (${st.libInteraction})`, K: st.libInteraction, want: 1, turn: 0 },
           { id: 'wipe', label: `Board Wipes (${st.libRoleCounts.wipe || 0})`, K: st.libRoleCounts.wipe || 0, want: 1, turn: 0 },
           { id: 'tutor', label: `Tutors (${st.libRoleCounts.tutor || 0})`, K: st.libRoleCounts.tutor || 0, want: 1, turn: 0 },
@@ -13196,8 +13319,16 @@
 
       function renderOddsHUD(st) {
         const deck = activeDeck();
-        const N = st.libSize >= 7 ? st.libSize : 99;
-        const effLands = st.libSize >= 7 ? st.libEffectiveLands : st.lands + st.mdfcLands;
+        const rb = getRulebreakerInfo(deck);
+        const minLib = deck.commanders.length === 2 ? 98 : 99;
+        const N = getOddsLibrarySize(deck, st);
+        const effLands = st.libEffectiveLands;
+        const footEl = $('oddsFootnote');
+        if (footEl) {
+          footEl.textContent = (rb && rb.noMaxDeckSize)
+            ? `* Rulebreaker (no max deck size): using ${N}-card library (minimum ${minLib}; scales up for 200+ card decks).`
+            : `* Calculations always assume a full ${N}-card library (${deck.commanders.length === 2 ? 'two Commanders active' : '98 with two Commanders'}), regardless of current deck size.`;
+        }
         const podBonus = ui.oddsPodDraw ? 1 : 0; // Turn T cards seen = 7 + (T - 1) + podBonus -> T4 pod = 11 cards!
 
         // 1. Key Commander Consistency Benchmarks
@@ -18677,6 +18808,56 @@
           }, { passive: true });
         })();
 
+        // Individual filter reset × buttons beside active filter badges
+        if (els.filterBlindInner) {
+          els.filterBlindInner.addEventListener('click', (e) => {
+            const btn = e.target.closest('.sum-clear-btn[data-clear-filter]');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const key = btn.dataset.clearFilter;
+            if (key === 'color') {
+              if (ui.selectedColors.size > 0 || ui.colorOnly || ui.colorMode !== 'c' || ui.colorOp !== 'or') {
+                ui.selectedColors.clear();
+                ui.colorOnly = false;
+                ui.colorMode = 'c';
+                ui.colorOp = 'or';
+              } else if (activeDeck().commanders.length > 0 && ui.cmdrIdLock) {
+                ui.cmdrIdLock = false;
+                if (els.cmdrIdLockChk) els.cmdrIdLockChk.checked = false;
+              }
+            } else if (key === 'produces') {
+              ui.selectedProduces.clear();
+              ui.producesAny = false;
+              ui.producesOp = 'or';
+              ui.producesOnly = false;
+            } else if (key === 'type') {
+              ui.selectedTypes.clear();
+              ui.typeOp = 'and';
+              els.subtypeInput.value = '';
+            } else if (key === 'sets') {
+              ui.selectedSets.clear();
+              renderSetsTree();
+            } else if (key === 'rarity') {
+              ui.selectedRarities.clear();
+            } else if (key === 'role') {
+              ui.selectedRoles.clear();
+              ui.roleOp = 'or';
+            } else if (key === 'stats') {
+              els.mvVal.value = ''; els.mvOp.value = '=';
+              els.powVal.value = ''; els.powOp.value = '=';
+              els.touVal.value = ''; els.touOp.value = '=';
+              els.usdVal.value = ''; els.usdOp.value = '<=';
+            } else if (key === 'gc') {
+              ui.gcFilterMode = null;
+              ui.bracketPoolFilter = 0;
+            }
+            syncColorControlsUI();
+            if (hasActiveFilters()) runSearch(false);
+            else renderSearchWelcome();
+          });
+        }
+
         // Filter arrow toggle label
         document.querySelectorAll('details.filter-box').forEach((d) => {
           d.addEventListener('toggle', () => {
@@ -18769,6 +18950,14 @@
           if (ui.selectedRarities.has(r)) ui.selectedRarities.delete(r); else ui.selectedRarities.add(r);
           syncColorControlsUI(); runSearch(false);
         });
+        if (els.roleOpSeg) {
+          els.roleOpSeg.addEventListener('click', (e) => {
+            const b = e.target.closest('button'); if (!b) return;
+            ui.roleOp = b.dataset.val;
+            syncColorControlsUI();
+            if (ui.selectedRoles.size > 0) runSearch(false);
+          });
+        }
         if (els.roleButtons) {
           els.roleButtons.addEventListener('click', (e) => {
             const b = e.target.closest('.chip-btn'); if (!b) return;
@@ -20187,6 +20376,7 @@
           expandedBlocks: [...ui.expandedBlocks],
           setsQ: els.setsSearchInput.value || '',
           selectedRarities: [...ui.selectedRarities],
+          roleOp: ui.roleOp,
           selectedRoles: [...ui.selectedRoles],
           mvOp: els.mvOp.value, mvVal: els.mvVal.value,
           powOp: els.powOp.value, powVal: els.powVal.value,
@@ -20295,6 +20485,7 @@
           const allowedR = new Set(['common', 'uncommon', 'rare', 'mythic']);
           ui.selectedRarities = new Set(snap.selectedRarities.filter((r) => allowedR.has(r)));
         }
+        ui.roleOp = snap.roleOp === 'and' ? 'and' : 'or';
         if (Array.isArray(snap.selectedRoles)) {
           ui.selectedRoles = new Set(snap.selectedRoles.filter((r) => isValidRoleId(r)));
         }
@@ -20647,6 +20838,35 @@
         shouldThrottleMemory: tabGovernor.shouldThrottleMemory
       });
       tabGovernor.initEvents();
+
+      // Wire first-load card database sync banner
+      (() => {
+        const banner = $('dbSyncBanner');
+        const msgEl = $('dbSyncMsg');
+        const spinEl = $('dbSyncSpin');
+        const dismissBtn = $('dbSyncDismissBtn');
+        if (!banner || !msgEl) return;
+        let dismissed = false;
+        let hideTimer = null;
+        if (dismissBtn) {
+          dismissBtn.addEventListener('click', () => {
+            dismissed = true;
+            clearTimeout(hideTimer);
+            banner.hidden = true;
+          });
+        }
+        window.EDHLiteOffline?.subscribeSyncBanner?.((info) => {
+          if (!info || dismissed) return;
+          clearTimeout(hideTimer);
+          msgEl.textContent = info.message || 'Loading all cards…';
+          if (spinEl) spinEl.hidden = Boolean(info.done);
+          banner.classList.toggle('warn', info.phase === 'error');
+          banner.hidden = false;
+          if (info.done) {
+            hideTimer = setTimeout(() => { banner.hidden = true; }, info.phase === 'error' ? 5000 : 3200);
+          }
+        });
+      })();
 
       // Best-effort Incognito / Private Browsing & iOS Safari 7-day ITP storage safety banner
       (async () => {

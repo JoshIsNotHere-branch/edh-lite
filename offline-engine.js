@@ -179,6 +179,7 @@
     serverOnline: true,
     connectivityProber: null,
     ready: false,
+    partial: false,
     hibernated: false,
     combosHibernated: false,
     wasBootedOnce: false,
@@ -204,7 +205,9 @@
     combosWakePromise: null,
     lastSorted: [],
     pageOffset: 0,
-    progressListeners: new Set()
+    progressListeners: new Set(),
+    syncBannerListeners: new Set(),
+    lastSyncBanner: null
   };
 
   function indexSetsMap(sets) {
@@ -221,6 +224,82 @@
     state.progressListeners.forEach((fn) => {
       try { fn(msg); } catch (_) {}
     });
+  }
+
+  function emitSyncBanner(info) {
+    state.lastSyncBanner = info ? { ...info } : null;
+    state.syncBannerListeners.forEach((fn) => {
+      try { fn(state.lastSyncBanner); } catch (_) {}
+    });
+  }
+
+  async function readJsonWithProgress(res, onProgress) {
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      return await res.json();
+    }
+    const contentLength = Number(res.headers.get('content-length') || 0);
+    const enc = res.headers.get('content-encoding') || '';
+    const totalBytes = (!enc && Number.isFinite(contentLength) && contentLength > 0) ? contentLength : 0;
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loadedBytes = 0;
+    const startMs = Date.now();
+    let lastEmit = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loadedBytes += value.byteLength;
+      const now = Date.now();
+      if (now - lastEmit >= 250) {
+        lastEmit = now;
+        const elapsedSec = Math.max(0.25, (now - startMs) / 1000);
+        const speed = loadedBytes / elapsedSec;
+        const pct = totalBytes > 0 ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100)) : null;
+        const etaSec = (totalBytes > 0 && speed > 0)
+          ? Math.max(1, Math.round((totalBytes - loadedBytes) / speed))
+          : null;
+        onProgress({ loadedBytes, totalBytes, pct, etaSec });
+      }
+    }
+    const merged = new Uint8Array(loadedBytes);
+    let off = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      merged.set(chunks[i], off);
+      off += chunks[i].byteLength;
+    }
+    const text = new TextDecoder('utf-8').decode(merged);
+    return JSON.parse(text);
+  }
+
+  async function loadStarterRampMV1to3() {
+    if (state.ready || !navigator.onLine) return false;
+    try {
+      const q = encodeURIComponent('f:commander (mv>=1 mv<=3) (o:"add {" or (o:"search your library" o:"land" o:"onto the battlefield") or o:"treasure token")');
+      const res = await scryfallFetch(`https://api.scryfall.com/cards/search?q=${q}&order=edhrec`);
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!Array.isArray(data.data) || !data.data.length) return false;
+      // Full database may have finished downloading while Scryfall responded
+      if (state.ready && !state.partial) return false;
+      const starter = data.data
+        .filter((c) => c && c.name && !/^A-/.test(c.name) && c.set_type !== 'alchemy')
+        .map((c) => compactFromRawScryfall(c));
+      if (!starter.length || (state.ready && !state.partial)) return false;
+      loadIntoMemory(starter, {
+        schemaVersion: 4,
+        count: starter.length,
+        updatedAt: new Date().toISOString().slice(0, 10),
+        partial: true
+      }, { isPartial: true });
+      emitProgress(`Ramp MV 1–3 ready (${starter.length} staples) — downloading full card database…`);
+      if (state.bridge?.ui?.hasSearched) {
+        state.bridge.runSearch?.(false);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   function expandImg(u) {
@@ -662,6 +741,7 @@
 
   function loadIntoMemory(compactCards, meta, opts = {}) {
     const isWake = Boolean(opts && opts.isWake);
+    const isPartial = Boolean(opts && opts.isPartial);
     const len = compactCards.length;
     const arr = new Array(len);
     state.byName.clear();
@@ -673,15 +753,20 @@
     }
     state.cards = arr;
     state.meta = meta || { count: arr.length, updatedAt: new Date().toISOString().slice(0, 10) };
+    state.partial = isPartial;
     state.ready = arr.length > 0;
     state.hibernated = false;
-    state.wasBootedOnce = state.wasBootedOnce || state.ready;
-    upgradeSavedDeckImages(isWake);
+    state.wasBootedOnce = state.wasBootedOnce || (state.ready && !isPartial);
+    if (!isPartial) {
+      upgradeSavedDeckImages(isWake);
+    } else if (state.bridge?.refreshAllViews) {
+      state.bridge.refreshAllViews();
+    }
     updateStatusUI();
-    if (!isWake && needsMtgoSetPaperBackfill()) {
+    if (!isPartial && !isWake && needsMtgoSetPaperBackfill()) {
       setTimeout(backfillMissingPaperClassics, 600);
     }
-    if (!isWake && !state.bridge?.shouldThrottleMemory?.()) {
+    if (!isPartial && !isWake && !state.bridge?.shouldThrottleMemory?.()) {
       setTimeout(autoCacheActiveDeckArt, 18000);
     }
   }
@@ -1223,7 +1308,10 @@
 
       if (selRoles.length > 0 && typeof getCardRoles === 'function') {
         const cRoles = getCardRoles(card, deck);
-        if (!selRoles.some((rid) => cRoles.includes(rid))) continue;
+        const roleOk = ui.roleOp === 'and'
+          ? selRoles.every((rid) => cRoles.includes(rid))
+          : selRoles.some((rid) => cRoles.includes(rid));
+        if (!roleOk) continue;
       }
 
       if (hasMv && !matchStat(card.cmc, mvOp, mvRaw)) continue;
@@ -2360,12 +2448,30 @@
     if (state.syncPromise) return state.syncPromise;
     if (!navigator.onLine) return false;
 
+    const isColdFirstLoad = !state.ready || state.partial;
     state.syncing = true;
     updateStatusUI();
+
+    if (isColdFirstLoad) {
+      emitSyncBanner({
+        active: true,
+        phase: 'downloading',
+        partialReady: false,
+        message: 'Loading all cards… prioritizing ramp (MV 1–3) first',
+        pct: null,
+        etaSec: null,
+        loadedBytes: 0,
+        totalBytes: 0,
+        done: false
+      });
+    }
 
     state.syncPromise = (async () => {
       try {
         emitProgress('Downloading compact card database from repository…');
+        // Prioritize MV 1–3 ramp staples immediately in parallel on cold first load
+        const starterPromise = isColdFirstLoad && !state.partial ? loadStarterRampMV1to3() : null;
+
         let payload = null;
         let remoteVer = 'v3';
         for (const mUrl of resolveCandidateUrls('meta.json')) {
@@ -2383,11 +2489,34 @@
           try {
             const res = await fetch(`${url}?v=${encodeURIComponent(remoteVer)}`);
             if (res.ok) {
-              payload = await res.json();
+              payload = await readJsonWithProgress(res, ({ loadedBytes, totalBytes, pct, etaSec }) => {
+                if (!isColdFirstLoad) return;
+                const mb = (loadedBytes / (1024 * 1024)).toFixed(1);
+                const partialNote = state.partial ? 'Ramp MV 1–3 ready · ' : '';
+                let msg;
+                if (pct !== null && totalBytes > 0) {
+                  const totalMb = (totalBytes / (1024 * 1024)).toFixed(1);
+                  msg = `${partialNote}Loading all cards… ${mb} / ${totalMb} MB (${pct}%)${etaSec ? ` · ~${etaSec}s left` : ''}`;
+                } else {
+                  msg = `${partialNote}Loading all cards… ${mb} MB downloaded`;
+                }
+                emitSyncBanner({
+                  active: true,
+                  phase: 'downloading',
+                  partialReady: state.partial,
+                  message: msg,
+                  pct,
+                  etaSec,
+                  loadedBytes,
+                  totalBytes,
+                  done: false
+                });
+              });
               break;
             }
           } catch (_) {}
         }
+        if (starterPromise) { try { await starterPromise; } catch (_) {} }
 
         // First-run safety net if the GitHub Action hasn't run yet (includes ME1-ME4/VMA Commander cards like Demonic Consultation!)
         if (!payload) {
@@ -2450,6 +2579,19 @@
 
         const slimLocalCards = slimCardsForLocalIDB(cardsArr);
         emitProgress(`Storing ${slimLocalCards.length.toLocaleString()} cards permanently on device…`);
+        if (isColdFirstLoad) {
+          emitSyncBanner({
+            active: true,
+            phase: 'storing',
+            partialReady: state.partial,
+            message: `Saving ${slimLocalCards.length.toLocaleString()} cards for offline use…`,
+            pct: 99,
+            etaSec: null,
+            loadedBytes: 0,
+            totalBytes: 0,
+            done: false
+          });
+        }
         await Promise.all([
           idbWriteJsonFlat('cards_json_v2', slimLocalCards),
           idbSet('meta_v1', meta)
@@ -2457,8 +2599,8 @@
         requestPersistentStorage();
         localStorage.setItem(LAST_CHECK_KEY, String(Date.now()));
 
-        const wasEmpty = !state.ready;
-        loadIntoMemory(slimLocalCards, meta);
+        const wasEmpty = !state.ready || state.partial;
+        loadIntoMemory(slimLocalCards, meta, { isPartial: false });
         const curDeck = state.bridge?.activeDeck?.();
         const deckCardCnt = (curDeck?.commanders?.length || 0) + (curDeck?.main?.length || 0);
         if (deckCardCnt >= 2 && !state.bridge?.shouldDeferCombos?.()) {
@@ -2467,12 +2609,38 @@
           state.combosHibernated = true;
         }
         emitProgress(`Ready — ${cardsArr.length.toLocaleString()} cards loaded.`);
+        if (isColdFirstLoad) {
+          emitSyncBanner({
+            active: false,
+            phase: 'done',
+            partialReady: false,
+            message: `All ${cardsArr.length.toLocaleString()} cards loaded and saved offline.`,
+            pct: 100,
+            etaSec: 0,
+            loadedBytes: 0,
+            totalBytes: 0,
+            done: true
+          });
+        }
         if (wasEmpty && state.bridge?.ui?.hasSearched) {
           state.bridge.runSearch(false);
         }
         return true;
       } catch (err) {
         emitProgress(`Unable to sync card database (${err.message})`);
+        if (isColdFirstLoad) {
+          emitSyncBanner({
+            active: false,
+            phase: 'error',
+            partialReady: state.partial,
+            message: `Unable to finish syncing cards (${err.message})`,
+            pct: null,
+            etaSec: null,
+            loadedBytes: 0,
+            totalBytes: 0,
+            done: true
+          });
+        }
         return false;
       } finally {
         state.syncing = false;
@@ -2487,7 +2655,7 @@
   async function checkBackgroundUpdate(force = false) {
     if (!navigator.onLine || state.syncing) return;
     if (!force && (state.hibernated || document.visibilityState === 'hidden' || state.bridge?.shouldThrottleMemory?.())) return;
-    if (!state.ready) {
+    if (!state.ready || state.partial) {
       await syncDatabase();
       return;
     }
@@ -2751,10 +2919,16 @@
       badgeEl.title = msg;
       badgeEl.setAttribute('aria-label', msg);
       badgeEl.dataset.statusToast = msg;
-    } else if (state.syncing && !state.ready) {
+    } else if (state.syncing || state.partial || state.combosSyncing || state.vendorPricesSyncing) {
       badgeEl.innerHTML = ICON_WIFI_SYNC;
       badgeEl.classList.add('syncing');
-      const msg = 'Syncing Commander card database…';
+      const msg = state.partial
+        ? `Syncing all Commander cards… (${state.cards.length.toLocaleString()} ramp MV 1–3 ready)`
+        : (state.syncing
+          ? 'Syncing Commander card database…'
+          : (state.combosSyncing
+            ? 'Syncing Commander Spellbook combos…'
+            : 'Syncing market price data…'));
       badgeEl.title = msg;
       badgeEl.setAttribute('aria-label', msg);
       badgeEl.dataset.statusToast = msg;
@@ -2893,6 +3067,16 @@
       state.connectivityProber = typeof fn === 'function' ? fn : null;
     },
     isReady: () => state.ready,
+    isFullReady: () => Boolean(state.ready && !state.partial),
+    isPartial: () => Boolean(state.partial),
+    subscribeSyncBanner(fn) {
+      if (typeof fn !== 'function') return () => {};
+      state.syncBannerListeners.add(fn);
+      if (state.lastSyncBanner) {
+        try { fn(state.lastSyncBanner); } catch (_) {}
+      }
+      return () => state.syncBannerListeners.delete(fn);
+    },
     isHibernated: () => state.hibernated,
     isCombosHibernated: () => state.combosHibernated,
     hibernate: hibernateMemory,

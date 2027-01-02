@@ -6,7 +6,7 @@ const MAX_ART_ENTRIES = 350;
 const SHELL_FILES = [
   './index.html',
   './staple-roles.js?v=2',
-  './offline-engine.js?v=37',
+  './offline-engine.js?v=38',
   './manifest.json?v=9',
   './icon.svg?v=8',
   './icon-maskable.svg?v=8'
