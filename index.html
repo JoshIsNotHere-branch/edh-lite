@@ -1979,7 +1979,7 @@
         border-radius: var(--radius-md);
       }
       #searchPane { order: 1; border-top: 2px solid rgba(56, 189, 248, 0.65); }
-      #pane3Col, #statsPane { order: 2; border-top: 2px solid rgba(129, 140, 248, 0.65); }
+      #pane3Col, #statsPane { order: 2; border-top: 2px solid var(--purple-border); }
       #deckPane { order: 3; border-top: 2px solid rgba(234, 179, 8, 0.65); }
       [data-theme="blaze"] #searchPane { border-top-color: rgba(239, 68, 68, 0.78); }
       [data-theme="blaze"] #pane3Col,
@@ -2003,7 +2003,7 @@
         grid-row: 1;
         grid-column: 1;
         width: 100%;
-        height: 32px;
+        height: 30px;
         justify-content: center;
         padding: 0 11px;
         font-size: 12.6px;
@@ -5001,6 +5001,591 @@
       [data-ui-scale="default"] .modal-foot,
       [data-ui-scale="large"] .modal-foot { gap: var(--m-gap) !important; }
     }
+    /* Unified Mobile-Style Card Preview on Desktop: Oracle toggle beside Edit Roles, no Oracle box under card */
+    @media (min-width: 721px) and (min-height: 521px) {
+      #viewerOracleToggleBtn {
+        display: inline-flex;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      #viewerOracleToggleBtn[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+      .viewer-scroll {
+        overflow: hidden;
+      }
+      .viewer-scroll:not([data-show-oracle="1"]) .viewer-oracle { display: none !important; }
+      .viewer-scroll[data-show-oracle="1"] .viewer-img-wrap { display: none !important; }
+      .viewer-scroll[data-show-oracle="1"] .viewer-oracle {
+        display: block;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .viewer-oracle summary { display: none; }
+      .viewer-img-wrap { position: relative; }
+      #viewerFlipBtn:not([hidden]) {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        height: 26px;
+        padding: 0 9px;
+        font-size: 11.5px;
+        background: rgba(15, 23, 42, 0.88);
+        border-color: rgba(148, 163, 184, 0.5);
+        color: #f8fafc;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2;
+      }
+    }
+
+    /* Docked desktop Card Viewer: always fit full card image cleanly without vertical cropping */
+    @media (min-width: 721px) and (min-height: 521px) {
+      .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-scroll {
+        overflow-y: auto;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-img-wrap {
+        flex: 1 1 0;
+        min-height: 180px;
+        max-height: 100%;
+        max-width: 100%;
+        width: 100%;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 63 / 88;
+        object-fit: contain;
+        border-radius: 12px;
+      }
+      .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-card-frame {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 63 / 88;
+      }
+    }
+
+    .prov-short { display: none; }
+    /* Unified Desktop Design System — Laptop (521–920px: 28px / 5px) & Full Desktop (921px+: 33px / 6px) */
+    @media (min-width: 721px) and (min-height: 521px) {
+      :root {
+        --d-ctrl: 28px;
+        --d-gap: 5px;
+        --d-thumb-w: 38px;
+        --d-thumb-h: 28px;
+        --d-fs-head: 14px;
+        --d-fs-title: 13px;
+        --d-fs-card: 13px;
+        --d-fs-ui: 12px;
+        --d-fs-sub: 11px;
+        --d-fs-badge: 10px;
+      }
+      html .topbar { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .brand { font-size: 15px; }
+      /* Topbar: calm neutral buttons (Export stays primary) */
+      html .topbar .options-gear-btn,
+      html .topbar .conn-status-icon { width: var(--d-ctrl); height: var(--d-ctrl); }
+      html .topbar .topbar-actions { gap: var(--d-gap); }
+      html .topbar .topbar-actions .btn-sm { height: var(--d-ctrl); padding: 0 10px; font-size: var(--d-fs-ui); font-weight: 600; }
+      html .topbar .topbar-actions .btn-sm:not(.btn-primary):not(.btn-support) {
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .topbar .topbar-actions .btn-sm:not(.btn-primary):not(.btn-support):hover:not(:disabled) { color: var(--text); }
+      html .workspace { gap: var(--d-gap); padding: var(--d-gap); }
+
+      /* Pane heads & blinds: uniform 5px buffers */
+      html #searchPane > .pane-head,
+      html #deckPane > .pane-head { padding: var(--d-gap) 7px; gap: 0; }
+      html .filter-blind-inner { gap: var(--d-gap); padding-top: var(--d-gap); }
+      html #deckBlindInner.deck-blind-inner { gap: var(--d-gap); padding: 0 !important; margin: 0 !important; }
+      html .filter-blind-handle { height: var(--d-ctrl); margin-top: var(--d-gap); padding: 0 10px; font-size: var(--d-fs-ui); }
+      html #deckBlindWrap.closed + #deckBlindHandle { margin-top: 0; }
+
+      /* Search & Filters pane controls: exact mobile/Deck calm scheme at --d-ctrl (28px) */
+      html .search-row { gap: var(--d-gap); }
+      html .search-row .input {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        padding: 0 9px;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html .search-row .btn {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 10px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+      }
+      html .search-row .btn:hover:not(:disabled) { color: var(--text); }
+      html #searchPane .filter-body .select,
+      html #searchPane .filter-body .input {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html #searchPane .filter-body .btn-sm {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html #searchPane .filter-body .btn-sm:hover:not(:disabled) { color: var(--text); }
+      html #searchPane .seg-group { border-color: var(--border); }
+      html #searchPane .seg-group button { font-size: 12px; line-height: 1.2; padding: 3px 8px; }
+      html #searchPane .chk-inline { font-size: 12px; font-weight: 500; gap: 5px; }
+      html #searchPane .mana-btn { width: var(--d-ctrl); height: var(--d-ctrl); }
+      html #searchPane .mana-btn img { width: 18px; height: 18px; }
+      html #searchPane .chip-btn { padding: 3px 8px; font-size: 12px; border-color: var(--border); }
+      html #searchPane .stat-field label,
+      html #searchPane .filter-subhead { font-size: 11px; }
+      html[data-ui-scale="compact"] details.filter-box summary,
+      html details.filter-box summary { padding: 3.5px 8px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+      html .sum-badge { font-size: 10px; padding: 0 5px; }
+      html .sum-clear-btn { width: 15px; height: 15px; font-size: 12px; }
+
+      /* Subbars (Search & Deck Group/Sort/Dir): exact mobile style at --d-ctrl (28px) */
+      html .deck-subbar { padding: var(--d-gap) 7px; min-height: 0; gap: var(--d-gap); flex-wrap: nowrap; background: color-mix(in srgb, var(--bg) 65%, var(--surface)); }
+      html .deck-subbar-controls { width: auto; flex: 0 1 auto; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+      html .deck-subbar-right { width: auto; justify-content: flex-end; gap: 4px; margin-left: auto; flex-shrink: 0; }
+      html .deck-subbar .prov-long { display: none; }
+      html .deck-subbar .prov-short { display: inline; }
+      html #deckTotalPrice { height: var(--d-ctrl); padding: 0 7px; font-size: 12px; white-space: nowrap; }
+      html #deckTotalPrice .prov-tag { font-size: 12px; }
+      html #deckCountPill {
+        height: var(--d-ctrl);
+        display: inline-flex;
+        align-items: center;
+        padding: 0 7px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html #deckCountPill.full { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+      html #deckCountPill.over { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger-text); }
+      html .subbar-pill-btn { height: var(--d-ctrl); font-size: 12px; padding: 0 7px; flex-shrink: 0; white-space: nowrap; }
+      html .subbar-dir-btn { width: var(--d-ctrl); height: var(--d-ctrl); flex-shrink: 0; }
+      html .subbar-count { font-size: 12px; white-space: nowrap; }
+
+      /* Deck header, Commander box & Tools grid: exact mobile calm styling at --d-ctrl (28px) */
+      html .deck-controls-row { gap: var(--d-gap); margin: 0; }
+      html .deck-controls-row .select {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        padding: 0 8px;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html .deck-controls-row .btn,
+      html .deck-controls-row .btn-sm {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .deck-controls-row .btn:hover:not(:disabled) { color: var(--text); }
+      html #decksMgrBtn,
+      html #clearDeckBtn { color: var(--text); }
+      html .cmdr-zone {
+        padding: 4px 6px;
+        gap: 3px;
+        margin: 0;
+        background: color-mix(in srgb, var(--surface-2) 82%, var(--bg));
+        border-color: var(--border);
+      }
+      html .cmdr-zone-head { min-height: 0; gap: 4px; padding: 0; margin: 0; }
+      html .cmdr-label { font-size: 11px; line-height: 1.1; }
+      html #cmdrList { gap: 3px !important; }
+      html .cmdr-zone .card-row { padding: 3px 6px; gap: 6px; }
+      html #cmdrBrowseBtn { height: 24px; font-size: 12px; padding: 0 8px; }
+      html #deckPane .stats-bar { gap: var(--d-gap); margin: 0; padding: 0; }
+      html #deckPane .stats-actions {
+        gap: var(--d-gap);
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+      }
+      html #statsToggleBtn,
+      html #deckPane .stats-actions .btn,
+      html #deckPane .stats-actions .combos-btn,
+      html #deckPane .stats-actions .bracket-btn {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html #deckPane .stats-actions .btn:hover:not(:disabled) { color: var(--text); }
+      html #deckPane .stats-actions .bracket-btn { color: var(--gold-text); }
+      html #deckPane .stats-actions .combos-btn:not(.empty) { color: #f9a8d4; }
+      html #deckPane .stats-actions .bracket-btn.violation { color: var(--danger-text); }
+      html #deckPane #statsToggleBtn {
+        color: var(--accent-text);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      html #deckPane #statsToggleBtn:hover:not(:disabled),
+      html #deckPane #statsToggleBtn.stats-btn-active {
+        color: #ffffff;
+        border-color: var(--accent);
+        background: var(--accent);
+      }
+
+      /* Deck & Search card rows */
+      html[data-ui-scale="compact"] .card-row { padding: 3px 6px; gap: 6px; }
+      html[data-ui-scale="compact"] .card-thumb { width: var(--d-thumb-w); height: var(--d-thumb-h); }
+      html[data-ui-scale="compact"] .card-name { font-size: var(--d-fs-card); line-height: 1.18; }
+      html[data-ui-scale="compact"] .card-type { font-size: var(--d-fs-sub); line-height: 1.15; }
+      html[data-ui-scale="compact"] .inline-price { font-size: var(--d-fs-sub); }
+      html[data-ui-scale="compact"] .mini-btn { width: calc(var(--d-ctrl) - 5px); height: calc(var(--d-ctrl) - 5px); font-size: var(--d-fs-head); }
+      html[data-ui-scale="compact"] .role-pill { font-size: var(--d-fs-badge); line-height: 14px; padding: 0.5px 6px; }
+      html .deck-group-head { padding: 2.5px 7px; font-size: var(--d-fs-sub); }
+      html .sideboard-bar,
+      html .sb-head { padding: 0 8px; height: var(--d-ctrl); min-height: var(--d-ctrl); }
+
+      /* Center Card Viewer: exact mobile/Deck calm scheme at --d-ctrl (28px) & 5px buffers */
+      html .viewer-header { padding: var(--d-gap) 10px; }
+      html .viewer-title { font-size: var(--d-fs-head); }
+      html .viewer-close {
+        width: var(--d-ctrl);
+        height: var(--d-ctrl);
+        min-height: var(--d-ctrl);
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .viewer-top-controls { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .viewer-top-right { gap: var(--d-gap); }
+      html .viewer-top-right .btn {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .viewer-top-right .btn:hover:not(:disabled) { color: var(--text); }
+      html .viewer-price,
+      html .viewer-price-btn { height: var(--d-ctrl); font-size: 12px; }
+      html .viewer-roles-bar { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .viewer-roles-label { font-size: 12px; }
+      html .viewer-roles-actions { gap: var(--d-gap); }
+      html .viewer-roles-actions .btn,
+      html #viewerPrintBtn,
+      html #viewerEditTagsBtn,
+      html #viewerOracleToggleBtn {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .viewer-roles-actions .btn:hover:not(:disabled),
+      html #viewerPrintBtn:hover:not(:disabled),
+      html #viewerEditTagsBtn:hover:not(:disabled),
+      html #viewerOracleToggleBtn:hover:not(:disabled) { color: var(--text); }
+      html #viewerOracleToggleBtn[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+      html .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-scroll { padding: var(--d-gap) 8px; gap: var(--d-gap); }
+      html .pane3-col > .viewer-modal:not(.viewer-over-modal) .viewer-img-wrap { min-height: 150px; }
+      html .viewer-dock { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .dock-row { gap: var(--d-gap); }
+      html .viewer-dock .btn { height: var(--d-ctrl); font-size: 12px; font-weight: 600; padding: 0 9px; }
+      html .viewer-dock .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):not(.btn-accent-soft) {
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .viewer-dock .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold):not(.btn-accent-soft):hover:not(:disabled) {
+        color: var(--text);
+      }
+
+      /* Stats Pane: aligned to short-laptop desktop scale (--d-ctrl: 28px, --d-gap: 5px, 14/13/12/11px) */
+      html #statsPane .stats-pane-header { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html #statsPane .stats-pane-title { font-size: var(--d-fs-head); }
+      html #statsPane .stats-pane-scroll { padding: var(--d-gap) 7px 12px; gap: var(--d-gap); }
+      html #statsPane .stats-top-bar { gap: var(--d-gap); }
+      html #statsPane .stats-section,
+      html #statsPane .chart-box { padding: 7px; gap: var(--d-gap); border-color: var(--border); }
+      html #statsPane .charts-grid,
+      html #statsPane .telemetry-strip,
+      html #statsPane .roles-hud,
+      html #statsPane .odds-grid,
+      html #statsPane .odds-fields-grid,
+      html #statsPane #pipsChart,
+      html #statsPane .odds-turn-strip,
+      html #statsPane .blueprint-head,
+      html #statsPane .stats-role-row,
+      html #statsPane .odds-head { gap: var(--d-gap); }
+      html #statsPane .blueprint-title { font-size: var(--d-fs-title); }
+      html #statsPane .blueprint-head > span:not(.blueprint-title),
+      html #statsPane .pips-legend > span:not(.blueprint-title) { font-size: 11px !important; color: var(--text-muted) !important; }
+      html #sampleHandBtn { height: var(--d-ctrl) !important; min-height: var(--d-ctrl) !important; padding: 0 10px !important; font-size: 12px !important; }
+      html #editRolesTargetsBtn {
+        height: var(--d-ctrl) !important;
+        padding: 0 9px !important;
+        font-size: 12px !important;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-color: var(--border);
+        background: var(--surface-2);
+      }
+      html #editRolesTargetsBtn:hover:not(:disabled) { color: var(--text); }
+      html #oddsPresetSel {
+        height: var(--d-ctrl) !important;
+        font-size: 12px !important;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html #statsPane .odds-field span { font-size: 11px; }
+      html #statsPane .odds-field .input {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html #statsPane .odds-head .chk-inline { font-size: 12px; }
+      html #oddsCalcSummary { font-size: 12px !important; }
+      html #oddsFootnote { font-size: 11px; }
+      html #statsPane .tele-lbl,
+      html #statsPane .tele-sub,
+      html #statsPane .pip-nums,
+      html #statsPane .odds-pill-sub,
+      html #statsPane .odds-turn-lbl,
+      html #statsPane .curve-cnt,
+      html #statsPane .curve-lbl,
+      html #statsPane .curve-mv-sub,
+      html #statsPane .health-flag,
+      html #statsPane .stats-empty-msg { font-size: 11px; }
+      html #statsPane .tele-val,
+      html #statsPane .role-stat-top,
+      html #statsPane .pip-item-top,
+      html #statsPane .odds-pill-top,
+      html #statsPane .odds-turn-val,
+      html #statsPane .curve-mv-strip,
+      html #statsPane .type-pie-item,
+      html #statsPane .type-pie-cnt { font-size: 12px; }
+      html #statsPane .tele-sub { color: var(--text-muted); }
+      html #statsPane .curve-mv-strip { gap: var(--d-gap); }
+      html #statsPane .odds-turn-cell { padding: 4px; gap: 2px; border-color: var(--border); background: var(--surface-2); }
+      html #statsPane .odds-turn-cell.focus { border-color: var(--accent); background: var(--accent-soft); }
+
+      /* Modals & Popovers (Settings/About, Import, Export / menus): unified 28px / 5px / calm scheme */
+      html .modal-head { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .modal-head h2 { font-size: var(--d-fs-head); }
+      html .modal-head > button[data-close] {
+        width: var(--d-ctrl);
+        height: var(--d-ctrl);
+        min-height: var(--d-ctrl);
+        line-height: 1;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .modal-head > button[data-close]:hover:not(:disabled) { color: var(--text); }
+      html .modal-body { padding: 8px 10px; gap: 6px; }
+      html .modal-foot { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html .modal-foot .btn,
+      html .modal-foot .btn-sm { height: var(--d-ctrl); font-size: 12px; font-weight: 600; padding: 0 10px; }
+      html .modal-foot .btn:not(.btn-primary):not(.btn-danger):not(.btn-accent-soft) {
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .modal-foot .btn:not(.btn-primary):not(.btn-danger):not(.btn-accent-soft):hover:not(:disabled) { color: var(--text); }
+
+      html #optionsModal .opt-sec-title,
+      html #guideModal .opt-sec-title { font-size: var(--d-fs-title); }
+      html #optionsModal .opt-row { gap: var(--d-gap); }
+      html #optionsModal .opt-label,
+      html #guideModal .opt-label { font-size: 12px; }
+      html #optionsModal .opt-sub,
+      html #guideModal .opt-sub { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+      html #optionsModal .select,
+      html #importModal .select { height: var(--d-ctrl); font-size: 12px; background: var(--bg); border-color: var(--border-strong); }
+      html #optionsModal .modal-body .btn-sm,
+      html #importModal .modal-body .btn-sm,
+      html #importChooseFileBtn {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html #optionsModal .modal-body .btn-sm:hover:not(:disabled),
+      html #importModal .modal-body .btn-sm:hover:not(:disabled),
+      html #importChooseFileBtn:hover:not(:disabled) { color: var(--text); }
+      html #importModal #importUrlInput,
+      html #importModal #importTextarea { font-size: 12px; background: var(--bg); border-color: var(--border-strong); }
+      html #importModal #importUrlInput { height: var(--d-ctrl); }
+
+      /* Universal modal inner controls (covers Stats modals: #handModal, #statsDetailModal, #targetsModal, #tagModal, etc.) */
+      html .modal .select,
+      html .modal .input {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        background: var(--bg);
+        border-color: var(--border-strong);
+      }
+      html .modal-body .btn:not(.btn-primary):not(.btn-danger):not(.btn-accent-soft):not(.btn-gold):not(.active) {
+        height: var(--d-ctrl);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 0 9px;
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html .modal-body .btn:not(.btn-primary):not(.btn-danger):not(.btn-accent-soft):not(.btn-gold):not(.active):hover:not(:disabled) {
+        color: var(--text);
+      }
+      html #handModal .hand-meta-bar { padding: 5px 8px; gap: var(--d-gap); font-size: 12px; }
+      html #handModal .hand-row { padding: 4px 7px; gap: 8px; }
+      html #handModal .hand-row-thumb { width: var(--d-thumb-w); height: var(--d-thumb-h); }
+      html #handModal .hand-row-name { font-size: var(--d-fs-card); }
+      html #handModal .hand-row-sub { font-size: var(--d-fs-sub); color: var(--text-muted); }
+      html #statsDetailModal .sd-card-btn,
+      html #statsDetailModal .sd-group-title { font-size: 12px; }
+      html #statsDetailModal .sd-card-sub { font-size: 11px; color: var(--text-muted); }
+      html #targetsModal .target-row,
+      html #tagModal .tag-row { gap: var(--d-gap); font-size: 12px; }
+
+      html #deckCardModal .dc-box { padding: 6px 8px; gap: 4px; border-radius: var(--radius-sm); border-color: var(--border); }
+      html #deckCardModal .dc-box-title { font-size: 12px; }
+      html #deckCardModal .dc-grid,
+      html #deckCardModal .dc-field,
+      html #deckCardModal .dc-seg,
+      html #deckCardModal .dc-chips { gap: 4px; }
+      html #deckCardModal .dc-field > label,
+      html #deckCardModal .dc-lbl,
+      html #deckCardModal .chk-inline { font-size: 11px; }
+      html #deckCardModal .select,
+      html #deckCardModal .input { height: 26px; font-size: 12px; padding: 0 7px; background: var(--bg); border-color: var(--border-strong); }
+      html #deckCardModal textarea.input { height: auto; min-height: 44px; padding: 4px 7px; font-size: 12px; }
+      html #deckCardModal .dc-seg .btn,
+      html #deckCardModal .modal-body .btn-sm { height: 26px; font-size: 12px; font-weight: 600; padding: 0 7px; }
+      html #deckCardModal .dc-seg .btn:not(.active),
+      html #deckCardModal .modal-body .btn-sm:not(.btn-primary):not(.btn-danger):not(.btn-accent-soft):not(.active) {
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      html #deckCardModal .dc-chip { font-size: 11px; border-color: var(--border); }
+      html #deckCardModal .modal-foot { padding: var(--d-gap) 10px; gap: var(--d-gap); }
+      html #deckCardModal .modal-foot .btn { height: var(--d-ctrl); font-size: 12px; font-weight: 600; padding: 0 10px; }
+
+      /* Export & subbar dropdown popovers */
+      html .menu-popover { padding: 5px; border-color: var(--border-strong); }
+      html .menu-popover button { padding: 5px 9px; font-size: 12px; }
+      html .menu-popover .menu-sub { font-size: 11px; color: var(--text-muted); }
+      html .menu-section-lbl { font-size: var(--d-fs-badge); padding: 4px 9px 2px; }
+    }
+
+    /* Full Desktop (1080p+, >= 921px tall): identical calm style, scaled up cleanly to 33px / 6px */
+    @media (min-width: 721px) and (min-height: 921px) {
+      :root {
+        --d-ctrl: 33px;
+        --d-gap: 6px;
+        --d-thumb-w: 45px;
+        --d-thumb-h: 33px;
+        --d-fs-head: 15px;
+        --d-fs-title: 14px;
+        --d-fs-card: 14px;
+        --d-fs-ui: 13px;
+        --d-fs-sub: 12px;
+        --d-fs-badge: 11px;
+      }
+      html .brand { font-size: 16px; }
+      html .deck-subbar .prov-long { display: inline; }
+      html .deck-subbar .prov-short { display: none; }
+    }
+    /* Deck Card Studio — Landscape 2-column layout on ALL desktops (Card left, Options right) */
+    @media (min-width: 721px) {
+      html #deckCardModal .modal { max-width: min(1180px, 95vw) !important; width: 95vw; max-height: 92vh; height: min(760px, 92vh); }
+      html #deckCardModal .modal-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+        gap: 10px !important;
+        padding: 10px !important;
+        overflow: hidden;
+        align-items: stretch;
+      }
+      html #deckCardModal .deck-card-canvas-wrap {
+        position: static;
+        margin: 0;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        box-shadow: none;
+        background: color-mix(in srgb, var(--bg) 75%, var(--surface));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 0;
+      }
+      html #deckCardModal .deck-card-canvas-wrap canvas {
+        width: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        height: auto;
+        margin: 0;
+      }
+      html #deckCardModal .dc-options-col {
+        display: flex;
+        flex-direction: column;
+        gap: var(--d-gap, 6px);
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 2px;
+      }
+    }
+    @media (max-width: 720px) {
+      .dc-options-col { display: flex; flex-direction: column; gap: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -5631,7 +6216,7 @@
               <h3>Select a card</h3>
               <p>Click any card in Search Results, your Decklist, or Sideboard to inspect artwork, oracle text, and roles.</p>
               <div class="quick-start-grid">
-                <button type="button" class="btn land-sculptor-btn" id="viewerGuideBtn">View Guide</button>
+                <button type="button" class="btn btn-accent-soft" id="viewerGuideBtn">View Guide</button>
               </div>
             </div>
           </div>
@@ -5897,6 +6482,7 @@
           <canvas id="deckCardPreviewCanvas" width="1200" height="630"></canvas>
         </div>
 
+        <div class="dc-options-col">
         <!-- Section 0: Showcase Card -->
         <div class="dc-box">
           <div class="dc-box-title">Showcase Card</div>
@@ -6087,6 +6673,7 @@
             </div>
             <div id="dcFeaturedChips" class="dc-chips"></div>
           </div>
+        </div>
         </div>
       </div>
       <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -6323,7 +6910,6 @@
             </div>
             <div class="seg-group" id="optScaleSeg" role="group" aria-label="Text and UI Size">
               <button type="button" data-scale-pref="compact">Default</button>
-              <button type="button" data-scale-pref="default">Roomy</button>
               <button type="button" data-scale-pref="large">Large</button>
             </div>
           </div>
@@ -6436,7 +7022,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.3</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.4</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -6548,6 +7134,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.4:</strong> Desktop UI unification &amp; faster loading — unified <strong>Laptop</strong> (<code>521–920px</code>: <code>28px / 5px</code>) and <strong>Full Desktop 1080p+</strong> (<code>&ge; 921px</code>: <code>33px / 6px</code>) onto one calm shared token design system matching mobile across every pane, modal, and popover; added mobile-style <strong>Oracle</strong> toggle to desktop <strong>Card Preview</strong> with full uncropped card fit; redesigned desktop <strong>Deck Card Studio</strong> into a 2-column landscape layout; unified middle-pane top accent with the Sideboard purple; simplified <strong>Text &amp; UI Size</strong> to <strong>Default | Large</strong>; plus MV 1–3 ramp first-load priority, sync spinner/banner, per-filter <code>&times;</code> resets, Role <strong>OR / AND</strong> pill, <strong>Lands</strong> before MV 0, 99/98/200+ Hypergeometric odds, and preload hints.</li>
             <li><strong>v1.0.3:</strong> Mobile UI overhaul — unified typography, <code>33px</code> controls &amp; <code>6px</code> buffers across <strong>Search</strong>, <strong>Deck</strong>, <strong>Stats</strong>, <strong>Card Preview</strong> (with full-fit artwork and a new <strong>Oracle</strong> toggle button beside <strong>Edit Roles</strong>), <strong>Sample Hand</strong>, <strong>Stats Detail</strong>, <strong>Import</strong>, <strong>Options &amp; About</strong>, <strong>Guide</strong>, and <strong>Deck Card Studio</strong> (fixing mobile clipping and sticky mask); refined <strong>Valiant</strong> dark-mode slate-blue palette &amp; softer primary text in dense sections; fixed <strong>Sideboard</strong> drag lag and added larger thumb grab zone; added clean pixel-stepped <strong>Default</strong> / <strong>Roomy</strong> / <strong>Large</strong> (<code>44px</code> AAA tap targets) mobile presets.</li>
             <li><strong>v1.0.2:</strong> 10-role taxonomy, clickable Stats, Deck Card Studio redesign &amp; UI polish — expanded core roles to 10 single-verb game actions (<strong>Ramp</strong> incl. extra land drops, <strong>Draw</strong>, <strong>Tutor</strong>, <strong>Remove</strong>, <strong>Wipe</strong>, <strong>Hate</strong>, <strong>Protect</strong>, <strong>Recur</strong>, <strong>Combo</strong>, <strong>Finish</strong>) backed by 2,000+ curated staples; added Search <strong>Role</strong> filter, <code>0–6 / 7+</code> MV/P/T dropdowns, richer filter summary badges, printing-aware Search thumbnails &amp; upward-biased portrait crops; added clickable <strong>Card Types</strong> pie chart, <strong>Mana Curve</strong>, and <strong>Roles</strong> in <strong>Stats</strong> (desktop auto-groups &amp; scrolls the Decklist; mobile opens breakdown modals) plus unified <strong>Edit Roles &amp; Targets</strong>; redesigned <strong>Deck Card Studio</strong> with <strong>Showcase Card</strong> art picker, configurable outer/commander borders, mana watermark wash, optional summary toggle, and 3 swappable panels (<strong>Card Types</strong>, <strong>Roles</strong>, <strong>Mana Curve</strong>, <strong>Card Box</strong>); directed Moxfield imports to <strong>Paste List</strong> / file import; and unified Valiant &amp; Blaze color tokens, calmer borders, hover-revealed desktop <code>+ Role</code> pills, and sleeker WCAG 2.2 AA mobile filter &amp; Deck blind controls.</li>
             <li><strong>v1.0.1:</strong> Post-launch import &amp; mobile polish — fixed <strong>Moxfield</strong> Line 1 Commander import with <code>SIDEBOARD:</code> sections; fixed <strong>Archidekt</strong> short category tags, apostrophes in color labels, and skipped non-deck token lines; upgraded generic imported <strong>Removal</strong> tags to <strong>Wipe</strong> on board wipes; scoped imported roles per deck and defaulted empty decks to <strong>Replace Current Deck</strong> (with full reset); and improved mobile <strong>Filter Blind</strong> height, touch scrolling, and top scroll reset.</li>
@@ -6575,8 +7162,8 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.3';
-      const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
+      const APP_SHELL_VERSION = 'v1.0.4';
+      const INITIAL_AUTO_UI_SCALE = 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
       const TAB_ACTIVE_DECK_KEY = 'edh_lite_tab_deck_v1';
@@ -7180,7 +7767,7 @@
         const rawAcc = String(p.customAccent || '').toLowerCase();
         const customAccent = CURATED_ACCENTS.includes(rawAcc) ? rawAcc : '#dc2626';
         const uiScaleChosen = Boolean(p.uiScaleChosen);
-        const uiScale = (uiScaleChosen && ['compact', 'default', 'large'].includes(p.uiScale)) ? p.uiScale : INITIAL_AUTO_UI_SCALE;
+        const uiScale = (p.uiScale === 'large') ? 'large' : 'compact';
         const priceProvider = ['tcgplayer', 'manapool', 'cardkingdom', 'cardmarket'].includes(p.priceProvider) ? p.priceProvider : 'tcgplayer';
         return {
           themeMode,
@@ -10455,7 +11042,7 @@
                 <div class="quick-start-grid">
                   <button type="button" class="btn btn-gold btn-sm" id="deckQsCmdrBtn">★ Browse Commanders</button>
                   <button type="button" class="btn btn-sm" id="deckQsImportBtn">⇄ Import Deck</button>
-                  <button type="button" class="btn btn-sm btn-primary" id="deckQsSampleBtn">⚡ Try Sample Deck</button>
+                  <button type="button" class="btn btn-sm btn-accent-soft" id="deckQsSampleBtn">⚡ Try Sample Deck</button>
                 </div>
               </div>`;
             const cBtn = $('deckQsCmdrBtn');
@@ -13483,7 +14070,7 @@
             : (st.pricedCards > 0 ? `${st.pricedCards} cards · ${pm.label}` : pm.sub));
         els.deckTotalPrice.classList.toggle('prices-off', !showUsd);
         if (showUsd) {
-          els.deckTotalPrice.innerHTML = `<span class="prov-tag">${esc(pm.name || pm.label)}</span><span>${esc(priceDisplay)}</span><span style="font-size:10px;color:var(--text-muted);">▾</span>`;
+          els.deckTotalPrice.innerHTML = `<span class="prov-tag prov-long">${esc(pm.name || pm.label)}</span><span class="prov-tag prov-short">${esc(pm.short || pm.name || pm.label)}</span><span>${esc(priceDisplay)}</span><span style="font-size:10px;color:var(--text-muted);">▾</span>`;
           els.deckTotalPrice.title = `Est. Total: ${priceDisplay} ${pm.curr} — ${pm.sub} (${priceSub}). Click to switch price provider or hide prices.`;
         } else {
           els.deckTotalPrice.innerHTML = `<span>Prices Off</span><span style="font-size:10px;color:var(--text-muted);">▾</span>`;
@@ -14595,7 +15182,7 @@
           els.viewerTopControls.hidden = true;
           els.viewerRolesBar.hidden = true;
           els.viewerDock.hidden = true;
-          els.viewerScroll.innerHTML = `<div class="empty-state"><h3>Select a card</h3><p>Click any card in Search Results, your Decklist, or Sideboard to inspect artwork, oracle text, and roles.</p><div class="quick-start-grid"><button type="button" class="btn land-sculptor-btn" id="viewerGuideBtn">View Guide</button></div></div>`;
+          els.viewerScroll.innerHTML = `<div class="empty-state"><h3>Select a card</h3><p>Click any card in Search Results, your Decklist, or Sideboard to inspect artwork, oracle text, and roles.</p><div class="quick-start-grid"><button type="button" class="btn btn-accent-soft" id="viewerGuideBtn">View Guide</button></div></div>`;
           return;
         }
         els.viewerTitle.textContent = card.name;
@@ -14798,7 +15385,7 @@
             : `<button type="button" class="btn btn-danger dock-grow" id="dockRemDeckBtn">− Remove from Deck</button>`);
 
         const sbBtn = sQty === 0
-          ? `<button type="button" class="btn btn-purple dock-grow" id="dockAddSbBtn">+ Add to Sideboard</button>`
+          ? `<button type="button" class="btn dock-grow" id="dockAddSbBtn">+ Add to Sideboard</button>`
           : `<button type="button" class="btn btn-danger dock-grow" id="dockRemSbBtn">− Remove from Sideboard</button>`;
 
         const swapBtn = dQty > 0
@@ -20838,6 +21425,52 @@
         shouldThrottleMemory: tabGovernor.shouldThrottleMemory
       });
       tabGovernor.initEvents();
+
+      // Local-only live viewport size badge (visible on localhost/127.0.0.1 or ?size=1; click to toggle corner)
+      (() => {
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        const hasFlag = new URLSearchParams(location.search).has('size');
+        if (!isLocal && !hasFlag) return;
+        const badge = document.createElement('div');
+        badge.id = 'devViewportBadge';
+        badge.title = 'Viewport CSS pixels (click to move corner)';
+        Object.assign(badge.style, {
+          position: 'fixed',
+          bottom: '10px',
+          right: '10px',
+          zIndex: '9999',
+          padding: '3px 8px',
+          borderRadius: '999px',
+          background: 'rgba(15, 23, 42, 0.86)',
+          color: '#e2e8f0',
+          border: '1px solid rgba(56, 189, 248, 0.45)',
+          font: '600 11px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+          letterSpacing: '0.02em',
+          cursor: 'pointer',
+          userSelect: 'none',
+          backdropFilter: 'blur(4px)',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.35)'
+        });
+        const corners = [
+          { bottom: '10px', right: '10px', top: 'auto', left: 'auto' },
+          { bottom: '10px', left: '10px', top: 'auto', right: 'auto' },
+          { top: '10px', right: '10px', bottom: 'auto', left: 'auto' },
+          { top: '10px', left: '10px', bottom: 'auto', right: 'auto' }
+        ];
+        let cornerIdx = 0;
+        badge.addEventListener('click', () => {
+          cornerIdx = (cornerIdx + 1) % corners.length;
+          Object.assign(badge.style, corners[cornerIdx]);
+        });
+        const update = () => {
+          const dpr = window.devicePixelRatio || 1;
+          const dprTxt = dpr !== 1 ? ` @${Math.round(dpr * 100) / 100}x` : '';
+          badge.textContent = `${window.innerWidth} × ${window.innerHeight}${dprTxt}`;
+        };
+        update();
+        window.addEventListener('resize', update, { passive: true });
+        document.body.appendChild(badge);
+      })();
 
       // Wire first-load card database sync banner
       (() => {
