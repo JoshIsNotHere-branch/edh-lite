@@ -465,13 +465,19 @@
       border-color: var(--danger-border);
       color: var(--danger-text);
     }
-    .btn-danger:hover:not(:disabled),
     .btn-danger.armed,
-    #clearDeckBtn:hover:not(:disabled),
     #clearDeckBtn.armed {
       background: var(--danger);
       border-color: var(--danger);
       color: #ffffff;
+    }
+    @media (hover: hover) {
+      .btn-danger:hover:not(:disabled),
+      #clearDeckBtn:hover:not(:disabled) {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #ffffff;
+      }
     }
 
     .btn-purple {
@@ -5744,7 +5750,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.2</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.3</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5856,6 +5862,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.3:</strong> Fixed the <strong>Clear</strong> button (and two-tap danger buttons) staying red on mobile touch screens after the second press or disarm timeout.</li>
             <li><strong>v1.0.2:</strong> 10-role taxonomy, clickable Stats, Deck Card Studio redesign &amp; UI polish — expanded core roles to 10 single-verb game actions (<strong>Ramp</strong> incl. extra land drops, <strong>Draw</strong>, <strong>Tutor</strong>, <strong>Remove</strong>, <strong>Wipe</strong>, <strong>Hate</strong>, <strong>Protect</strong>, <strong>Recur</strong>, <strong>Combo</strong>, <strong>Finish</strong>) backed by 2,000+ curated staples; added Search <strong>Role</strong> filter, <code>0–6 / 7+</code> MV/P/T dropdowns, richer filter summary badges, printing-aware Search thumbnails &amp; upward-biased portrait crops; added clickable <strong>Card Types</strong> pie chart, <strong>Mana Curve</strong>, and <strong>Roles</strong> in <strong>Stats</strong> (desktop auto-groups &amp; scrolls the Decklist; mobile opens breakdown modals) plus unified <strong>Edit Roles &amp; Targets</strong>; redesigned <strong>Deck Card Studio</strong> with <strong>Showcase Card</strong> art picker, configurable outer/commander borders, mana watermark wash, optional summary toggle, and 3 swappable panels (<strong>Card Types</strong>, <strong>Roles</strong>, <strong>Mana Curve</strong>, <strong>Card Box</strong>); directed Moxfield imports to <strong>Paste List</strong> / file import; and unified Valiant &amp; Blaze color tokens, calmer borders, hover-revealed desktop <code>+ Role</code> pills, and sleeker WCAG 2.2 AA mobile filter &amp; Deck blind controls.</li>
             <li><strong>v1.0.1:</strong> Post-launch import &amp; mobile polish — fixed <strong>Moxfield</strong> Line 1 Commander import with <code>SIDEBOARD:</code> sections; fixed <strong>Archidekt</strong> short category tags, apostrophes in color labels, and skipped non-deck token lines; upgraded generic imported <strong>Removal</strong> tags to <strong>Wipe</strong> on board wipes; scoped imported roles per deck and defaulted empty decks to <strong>Replace Current Deck</strong> (with full reset); and improved mobile <strong>Filter Blind</strong> height, touch scrolling, and top scroll reset.</li>
             <li><strong>v1.0.0:</strong> Initial public release of <strong>EDH Lite</strong> on <strong>edhlite.app</strong> — offline-first Commander deck builder with Scryfall-syntax search, Dec. 2026 Brackets &amp; 59 Game Changers, 134k+ offline Commander Spellbook combos (with 1-card-away suggestions), Land-Sculptor, Cut Aid (selected candidates pinned at top), automatic role tagging &amp; custom roles, hypergeometric odds &amp; London Mulligan tester, 4-provider price switching, typo-healing imports, and Deck Card Studio PNG exports.</li>
@@ -5882,7 +5889,7 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.2';
+      const APP_SHELL_VERSION = 'v1.0.3';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -16517,6 +16524,7 @@
           ui.selectedCard = null;
           els.clearDeckBtn.classList.remove('armed');
           els.clearDeckBtn.textContent = 'Clear';
+          els.clearDeckBtn.blur();
           clearTimeout(ui.clearTimer);
           saveState();
           applyCommanderColorLock(true);
