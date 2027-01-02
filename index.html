@@ -16,9 +16,10 @@
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="EDH Lite logo" />
+  <meta property="og:image:alt" content="EDH Lite — Offline Commander (EDH) Deck Builder with Bracket checks, Combo Checker, and Land-Sculptor" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://edhlite.app/og-image.png" />
+  <meta name="twitter:image:alt" content="EDH Lite — Offline Commander (EDH) Deck Builder with Bracket checks, Combo Checker, and Land-Sculptor" />
   <meta name="twitter:title" content="EDH Lite — Offline Commander (EDH) Deck Builder" />
   <meta name="twitter:description" content="Free, fast MTG Commander deck builder that works offline on any device. Includes Bracket & Game Changer checks, combo detection, and an automatic Land-Sculptor — with no account required." />
   <script type="application/ld+json">
@@ -41,6 +42,7 @@
   <meta id="themeColorMeta" name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json?v=9" />
   <link rel="icon" href="./icon.svg?v=8" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
   <link rel="preload" href="./staple-roles.js?v=2" as="script" />
   <link rel="preload" href="./offline-engine.js?v=38" as="script" />
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin />
@@ -294,6 +296,7 @@
     }
 
     .brand {
+      margin: 0;
       font-weight: 700;
       font-size: 16px;
       letter-spacing: -0.015em;
@@ -5589,11 +5592,19 @@
   </style>
 </head>
 <body>
+  <noscript>
+    <div style="max-width:720px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;color:#f1f5f9;background:#111621;border:1px solid #20293b;border-radius:10px;">
+      <h1>EDH Lite — Offline Commander (EDH) Deck Builder</h1>
+      <p>EDH Lite is a free, fast, offline-first Magic: The Gathering Commander deck builder that runs directly in your browser with no account required.</p>
+      <p>Explore features: <a href="/commander-bracket-checker.html" style="color:#38bdf8;">Commander Bracket Checker</a> · <a href="/mtg-auto-land-builder.html" style="color:#38bdf8;">MTG Auto Land Builder</a> · <a href="/commander-combo-finder.html" style="color:#38bdf8;">Commander Combo Finder</a> · <a href="/offline-mtg-deck-builder.html" style="color:#38bdf8;">Offline MTG Deck Builder</a> · <a href="/about.html" style="color:#38bdf8;">About</a></p>
+      <p>Please enable JavaScript to use EDH Lite.</p>
+    </div>
+  </noscript>
   <div class="app">
     <!-- Top Header (Identical on Desktop & Mobile) -->
     <header class="topbar">
       <div class="brand-group">
-        <div class="brand">EDH Li<span>t</span>e</div>
+        <h1 class="brand">EDH Li<span>t</span>e</h1>
         <button id="optionsBtn" type="button" class="options-gear-btn" title="Options &amp; About" aria-label="Options and About">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>

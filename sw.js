@@ -9,7 +9,8 @@ const SHELL_FILES = [
   './offline-engine.js?v=38',
   './manifest.json?v=9',
   './icon.svg?v=8',
-  './icon-maskable.svg?v=8'
+  './icon-maskable.svg?v=8',
+  './apple-touch-icon.png?v=1'
 ];
 
 function parseSemVer(v) {
