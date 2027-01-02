@@ -1,11 +1,12 @@
-const SHELL_CACHE = 'edh-lite-shell-v1.0.1';
+const SHELL_CACHE = 'edh-lite-shell-v1.0.2';
 const SYM_CACHE = 'edh-lite-symbols-v1';
 const ART_CACHE = 'edh-lite-art-v1';
 const MAX_ART_ENTRIES = 350;
 
 const SHELL_FILES = [
   './index.html',
-  './offline-engine.js?v=36',
+  './staple-roles.js?v=2',
+  './offline-engine.js?v=37',
   './manifest.json?v=9',
   './icon.svg?v=8',
   './icon-maskable.svg?v=8'
@@ -35,6 +36,7 @@ function isAppShellRequest(url) {
   return (
     p.endsWith('/') ||
     p.endsWith('/index.html') ||
+    p.endsWith('/staple-roles.js') ||
     p.endsWith('/offline-engine.js') ||
     p.endsWith('/manifest.json') ||
     p.endsWith('.svg') ||

@@ -1065,7 +1065,7 @@
   function searchLocally(ctx) {
     const {
       ui, els, activeDeck, getCommanderIdentitySet, isCardAllowedByRulebreaker,
-      getEffectiveBracketPool, getGameChangerInfo, isMLDCard, isCommanderEligible, loadMore
+      getEffectiveBracketPool, getGameChangerInfo, isMLDCard, isCommanderEligible, getCardRoles, loadMore
     } = ctx;
 
     if (loadMore && state.lastSorted.length) {
@@ -1086,16 +1086,27 @@
     const queryFn = raw ? compileRawQuery(raw, { isCommanderEligible, getGameChangerInfo }) : null;
     const subTokens = els.subtypeInput.value.trim().toLowerCase().split(/[,\s]+/).filter(Boolean);
 
+    const matchStat = (cardVal, op, rawVal) => {
+      if (rawVal === '7+') {
+        if (cardVal === null || cardVal === undefined) return false;
+        if (op === '=' || op === '>=' || op === '>') return cardVal >= 7;
+        if (op === '<=') return true;
+        if (op === '<') return cardVal < 7;
+        return cardVal >= 7;
+      }
+      return cmpNum(cardVal, op, Number(rawVal));
+    };
+
     const hasMv = els.mvVal.value !== '';
-    const mvTarget = hasMv ? Number(els.mvVal.value) : 0;
+    const mvRaw = els.mvVal.value;
     const mvOp = els.mvOp.value;
 
     const hasPow = els.powVal.value !== '';
-    const powTarget = hasPow ? Number(els.powVal.value) : 0;
+    const powRaw = els.powVal.value;
     const powOp = els.powOp.value;
 
     const hasTou = els.touVal.value !== '';
-    const touTarget = hasTou ? Number(els.touVal.value) : 0;
+    const touRaw = els.touVal.value;
     const touOp = els.touOp.value;
 
     const hasUsd = els.usdVal.value !== '';
@@ -1106,6 +1117,7 @@
     const skipWubrgColorFilter = hasCmdrLock && cmdrIdSet.size === 5;
     const selProds = [...ui.selectedProduces];
     const selTypes = [...ui.selectedTypes].map((t) => t.toLowerCase());
+    const selRoles = ui.selectedRoles ? [...ui.selectedRoles] : [];
     const selSetsLower = [...ui.selectedSets].map((s) => s.toLowerCase());
     const bPool = getEffectiveBracketPool();
     const partnerExact = (ui.browseMode === 'partner_with' && ui.browsePartnerName) ? ui.browsePartnerName.trim().toLowerCase() : '';
@@ -1209,9 +1221,14 @@
 
       if (ui.selectedRarities.size > 0 && !ui.selectedRarities.has(card.rarity)) continue;
 
-      if (hasMv && !cmpNum(card.cmc, mvOp, mvTarget)) continue;
-      if (hasPow && !cmpNum(card._powNum, powOp, powTarget)) continue;
-      if (hasTou && !cmpNum(card._touNum, touOp, touTarget)) continue;
+      if (selRoles.length > 0 && typeof getCardRoles === 'function') {
+        const cRoles = getCardRoles(card, deck);
+        if (!selRoles.some((rid) => cRoles.includes(rid))) continue;
+      }
+
+      if (hasMv && !matchStat(card.cmc, mvOp, mvRaw)) continue;
+      if (hasPow && !matchStat(card._powNum, powOp, powRaw)) continue;
+      if (hasTou && !matchStat(card._touNum, touOp, touRaw)) continue;
       if (hasUsd && !cmpNum(getSearchCardPrice(card), usdOp, usdTarget)) continue;
 
       const gcInfo = getGameChangerInfo(card);

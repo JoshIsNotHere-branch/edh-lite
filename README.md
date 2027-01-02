@@ -14,15 +14,14 @@ EDH Lite is a fast, local-browser brewing dashboard and companion to Moxfield, A
 - **Dec. 2026 Brackets & Game Changers**: Audits all 59 Game Changers (including Permanent Fast Mana rules), Mass Land Denial, extra-turn density, and 2-card combos (with accidental-combo ignore toggles).
 - **Offline Combo Finder**: Built-in + Commander Spellbook combo indexing with live deck checks and 1-card-away suggestions; prose steps lazy-load on demand.
 - **Land-Sculptor & Cut Aid**: Frank Karsten land formula, pip-aware color source counting (including fetchland virtual colors and MDFC back-face lands), budget-aware mana base builder, and Cut Aid ranking with selected candidates pinned to the top.
-- **Stats & Sample Hands**: Hypergeometric draw odds, role tagging (with automatic detection and per-deck/global overrides), and London Mulligan tester.
-- **Import, Export & Share**: Import URLs, text lists, or CSVs (with automatic typo healing) from Moxfield, Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish, and EDHREC. Export text, backups, mass-entry lists, compact `#deck=z.…` share URLs, and **Deck Card Studio** PNGs.
+- **Stats & Sample Hands**: Clickable Card Types pie chart, Mana Curve bars, and 10-verb role taxonomy (with 2,000+ curated staples, automatic detection, and per-deck/global overrides), hypergeometric draw odds, and London Mulligan tester.
+- **Import, Export & Share**: Import URLs (Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish), text lists, or CSVs (including Moxfield & EDHREC) with automatic typo healing. Export text, backups, mass-entry lists, compact `#deck=2.…` share URLs, and customizable **Deck Card Studio** PNGs.
 
 ## Architecture
 
-- **Frontend (`main`)**: Pure vanilla HTML, CSS, and JavaScript (`index.html`, `offline-engine.js`, `sw.js`, `manifest.json`, SVG icons) — zero build step and zero runtime dependencies.
+- **Frontend (`main`)**: Pure vanilla HTML, CSS, and JavaScript (`index.html`, `staple-roles.js`, `offline-engine.js`, `sw.js`, `manifest.json`, SVG icons) — zero build step and zero runtime dependencies.
 - **Card Data (`card-data` orphan branch)**: A scheduled GitHub Action runs `build-slim-cards.mjs` (Node 20 stdlib only) to compact Scryfall bulk data and Commander Spellbook combos into slim JSON files.
 - **Storage**: IndexedDB (`edh_lite_offline_db`) for bulk data and unlimited deck storage, `localStorage` for instant frame-0 boot, and Cache Storage for the app shell and art.
-- **Import Proxy (`cloudflare-worker/`)**: Optional Cloudflare Worker used to fetch decklists from supported external sites.
 
 ## Local Development
 

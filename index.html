@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.scryfall.io https://*.scryfall.com; connect-src 'self' https://api.edhlite.app https://square-night-da30.josh-leftski.workers.dev https://cloudflareinsights.com https://raw.githubusercontent.com https://gist.githubusercontent.com https://api.scryfall.com https://data.scryfall.io https://cards.scryfall.io https://svgs.scryfall.io https://backend.commanderspellbook.com https://json.commanderspellbook.com https://archidekt.com https://r.jina.ai; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.scryfall.io https://*.scryfall.com; connect-src 'self' https://cloudflareinsights.com https://raw.githubusercontent.com https://gist.githubusercontent.com https://api.scryfall.com https://data.scryfall.io https://cards.scryfall.io https://svgs.scryfall.io https://backend.commanderspellbook.com https://json.commanderspellbook.com https://archidekt.com https://r.jina.ai; font-src 'self' data:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>EDH Lite — Offline Commander (EDH) Deck Builder</title>
   <meta name="description" content="Free, fast MTG Commander deck builder that works offline on any device. Includes Bracket & Game Changer checks, combo detection, and an automatic Land-Sculptor — with no account required." />
   <link rel="canonical" href="https://edhlite.app/" />
@@ -62,18 +62,18 @@
 
       --gold: #eab308;
       --gold-soft: rgba(234, 179, 8, 0.14);
-      --gold-border: rgba(234, 179, 8, 0.55);
-      --gold-text: #facc15;
+      --gold-border: rgba(234, 179, 8, 0.45);
+      --gold-text: #fde047;
 
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --danger-border: rgba(239, 68, 68, 0.45);
       --danger-text: #fca5a5;
 
-      --purple: #8b5cf6;
-      --purple-soft: rgba(139, 92, 246, 0.14);
-      --purple-border: rgba(139, 92, 246, 0.42);
-      --purple-text: #c4b5fd;
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --purple-border: rgba(168, 85, 247, 0.42);
+      --purple-text: #d8b4fe;
 
       --radius-sm: 6px;
       --radius-md: 10px;
@@ -142,8 +142,8 @@
       --danger-border: rgba(244, 63, 94, 0.5);
       --danger-text: #fda4af;
 
-      --purple: #9333ea;
-      --purple-soft: rgba(147, 51, 234, 0.16);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
       --purple-border: rgba(168, 85, 247, 0.45);
       --purple-text: #d8b4fe;
     }
@@ -466,7 +466,9 @@
       color: var(--danger-text);
     }
     .btn-danger:hover:not(:disabled),
-    .btn-danger.armed {
+    .btn-danger.armed,
+    #clearDeckBtn:hover:not(:disabled),
+    #clearDeckBtn.armed {
       background: var(--danger);
       border-color: var(--danger);
       color: #ffffff;
@@ -1045,12 +1047,15 @@
       border-bottom-color: var(--border);
       border-radius: 0;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
       transition: border-color 0.12s, background 0.12s, border-radius 0.12s;
       min-width: 0;
     }
     .card-row:last-child { border-bottom-color: transparent; }
     .card-row:hover { background: var(--surface-hover); border-color: transparent; border-radius: var(--radius-sm); }
     .card-row.selected { border-color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); }
+    /* Suppress bright selected-row bleed-through while a modal covers it; restores immediately when closed */
+    body:has(.modal-backdrop.open) .card-row.selected { border-color: transparent; background: transparent; }
 
     /* Holographic Rainbow Foil Card Box Denotation */
     .card-row.is-foil,
@@ -1059,27 +1064,27 @@
       border: 1px solid transparent;
       background:
         linear-gradient(125deg,
-          rgba(244, 114, 182, 0.14) 0%,
-          rgba(250, 204, 21, 0.11) 24%,
-          rgba(74, 222, 128, 0.11) 49%,
-          rgba(56, 189, 248, 0.14) 74%,
-          rgba(192, 132, 252, 0.16) 100%) padding-box,
+          rgba(244, 114, 182, 0.06) 0%,
+          rgba(250, 204, 21, 0.05) 24%,
+          rgba(74, 222, 128, 0.05) 49%,
+          rgba(56, 189, 248, 0.06) 74%,
+          rgba(192, 132, 252, 0.07) 100%) padding-box,
         linear-gradient(var(--surface), var(--surface)) padding-box,
-        linear-gradient(120deg, #f472b6 0%, #facc15 22%, #4ade80 45%, #38bdf8 68%, #c084fc 88%, #f472b6 100%) border-box;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 8px rgba(192, 132, 252, 0.12);
+        linear-gradient(120deg, rgba(244, 114, 182, 0.42) 0%, rgba(250, 204, 21, 0.36) 22%, rgba(74, 222, 128, 0.36) 45%, rgba(56, 189, 248, 0.42) 68%, rgba(192, 132, 252, 0.42) 88%, rgba(244, 114, 182, 0.42) 100%) border-box;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
     .card-row.is-foil:hover,
     .cmdr-zone .card-row.is-foil:hover,
     .hand-row.is-foil:hover {
       background:
         linear-gradient(125deg,
-          rgba(244, 114, 182, 0.21) 0%,
-          rgba(250, 204, 21, 0.16) 24%,
-          rgba(74, 222, 128, 0.16) 49%,
-          rgba(56, 189, 248, 0.21) 74%,
-          rgba(192, 132, 252, 0.23) 100%) padding-box,
+          rgba(244, 114, 182, 0.11) 0%,
+          rgba(250, 204, 21, 0.09) 24%,
+          rgba(74, 222, 128, 0.09) 49%,
+          rgba(56, 189, 248, 0.11) 74%,
+          rgba(192, 132, 252, 0.12) 100%) padding-box,
         linear-gradient(var(--surface-hover), var(--surface-hover)) padding-box,
-        linear-gradient(120deg, #f472b6 0%, #fde047 22%, #4ade80 45%, #38bdf8 68%, #d8b4fe 88%, #f472b6 100%) border-box;
+        linear-gradient(120deg, rgba(244, 114, 182, 0.65) 0%, rgba(253, 224, 71, 0.58) 22%, rgba(74, 222, 128, 0.58) 45%, rgba(56, 189, 248, 0.65) 68%, rgba(216, 180, 254, 0.65) 88%, rgba(244, 114, 182, 0.65) 100%) border-box;
     }
     .card-row.is-foil.selected,
     .cmdr-zone .card-row.is-foil.selected,
@@ -1125,6 +1130,7 @@
       height: 35px;
       border-radius: 4px;
       object-fit: cover;
+      object-position: 50% 22%;
       background: var(--surface-3);
       flex-shrink: 0;
       transition: opacity 0.18s ease;
@@ -1294,13 +1300,14 @@
     }
 
     .bracket-btn {
-      border-color: var(--gold-border);
-      background: var(--gold-soft);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
       color: var(--gold-text);
       font-weight: 700;
     }
     .bracket-btn:hover:not(:disabled) {
-      background: rgba(234, 179, 8, 0.25);
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
     }
     .bracket-btn.violation {
       border-color: var(--danger-border);
@@ -1533,9 +1540,9 @@
     }
     .mini-btn:hover { background: var(--accent); color: #ffffff; }
     .mini-btn.sb {
-      border-color: var(--purple-border);
-      background: var(--purple-soft);
-      color: var(--purple-text);
+      border-color: var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
     }
     .mini-btn.sb:hover { background: var(--purple); border-color: var(--purple); color: #ffffff; }
     .mini-btn.sb.in-sb {
@@ -1601,34 +1608,48 @@
       font-weight: 700;
       line-height: 16px;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: filter 0.1s, transform 0.1s;
     }
+    .role-pill:active { filter: brightness(1.2); transform: scale(0.96); }
     .role-pill.add-tag {
       background: transparent;
       border-color: var(--border-strong);
       color: var(--text-dim);
+      transition: opacity 0.12s ease, color 0.1s, border-color 0.1s;
     }
     .role-pill.add-tag:hover { color: var(--text); border-color: var(--accent); }
+    @media (hover: hover) and (min-width: 721px) {
+      .card-row .role-pill.add-tag { opacity: 0; pointer-events: none; }
+      .card-row:hover .role-pill.add-tag,
+      .card-row:focus-within .role-pill.add-tag,
+      .card-row.selected .role-pill.add-tag { opacity: 1; pointer-events: auto; }
+    }
 
-    /* Dark role colors */
-    .role-ramp { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
-    .role-draw { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
-    .role-removal { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
-    .role-wipe { background: rgba(249, 115, 22, 0.16); color: #fdba74; border-color: rgba(249, 115, 22, 0.4); }
-    .role-protect { background: rgba(234, 179, 8, 0.16); color: #fde047; border-color: rgba(234, 179, 8, 0.4); }
-    .role-tutor { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
-    .role-combo { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.4); }
-    .role-finisher { background: rgba(244, 63, 94, 0.18); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
-    .role-custom-0 { background: rgba(20, 184, 166, 0.16); color: #5eead4; border-color: rgba(20, 184, 166, 0.42); }
-    .role-custom-1 { background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.42); }
-    .role-custom-2 { background: rgba(99, 102, 241, 0.18); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.45); }
-    .role-custom-3 { background: rgba(132, 204, 22, 0.16); color: #bef264; border-color: rgba(132, 204, 22, 0.42); }
+    /* Dark role colors (unified crisp palette matching Card Types & status tokens) */
+    .role-ramp { background: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.38); }
+    .role-draw { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border-color: rgba(59, 130, 246, 0.38); }
+    .role-removal { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.38); }
+    .role-wipe { background: rgba(249, 115, 22, 0.15); color: #fdba74; border-color: rgba(249, 115, 22, 0.38); }
+    .role-hate { background: rgba(148, 163, 184, 0.16); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.40); }
+    .role-protect { background: rgba(234, 179, 8, 0.15); color: #fde047; border-color: rgba(234, 179, 8, 0.38); }
+    .role-recur { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.38); }
+    .role-tutor { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.38); }
+    .role-combo { background: rgba(236, 72, 153, 0.15); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.38); }
+    .role-finisher { background: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.40); }
+    .role-custom-0 { background: rgba(20, 184, 166, 0.15); color: #5eead4; border-color: rgba(20, 184, 166, 0.38); }
+    .role-custom-1 { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border-color: rgba(6, 182, 212, 0.38); }
+    .role-custom-2 { background: rgba(99, 102, 241, 0.16); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.40); }
+    .role-custom-3 { background: rgba(132, 204, 22, 0.15); color: #bef264; border-color: rgba(132, 204, 22, 0.38); }
 
     /* Light role colors */
     [data-theme="light"] .role-ramp { background: #dcfce7; color: #166534; border-color: #86efac; }
     [data-theme="light"] .role-draw { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
     [data-theme="light"] .role-removal { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     [data-theme="light"] .role-wipe { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    [data-theme="light"] .role-hate { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
     [data-theme="light"] .role-protect { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    [data-theme="light"] .role-recur { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
     [data-theme="light"] .role-tutor { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
     [data-theme="light"] .role-combo { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
     [data-theme="light"] .role-finisher { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
@@ -1700,8 +1721,8 @@
     }
 
     .cmdr-zone {
-      border: 1px solid var(--gold-border);
-      background: var(--gold-soft);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       border-radius: var(--radius-sm);
       padding: 6px 8px;
       display: flex;
@@ -1723,7 +1744,7 @@
     }
     .cmdr-zone .card-row {
       background: var(--surface);
-      border-color: var(--gold-border);
+      border-color: var(--border);
     }
 
     .stats-bar {
@@ -1752,7 +1773,7 @@
       background: var(--surface-3);
       font-weight: 700;
     }
-    .count-pill.full { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .count-pill.full { background: rgba(34, 197, 94, 0.16); color: #86efac; }
     [data-theme="light"] .count-pill.full { background: #dcfce7; color: #166534; }
     .count-pill.over { background: var(--danger-soft); color: var(--danger-text); }
 
@@ -1917,11 +1938,9 @@
         padding: 0 11px;
         font-size: 12.6px;
         font-weight: 700;
-        color: var(--text);
-        border: 1.5px solid transparent;
-        background:
-          linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
-          linear-gradient(115deg, rgba(244, 114, 182, 0.72), rgba(250, 204, 21, 0.68), rgba(74, 222, 128, 0.68), rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.74)) border-box;
+        color: var(--accent-text);
+        border: 1px solid var(--accent);
+        background: var(--accent-soft);
       }
       #autoLandDeckBtn { grid-row: 2; grid-column: 1; }
       #cutAidBtn { grid-row: 2; grid-column: 2; }
@@ -1929,19 +1948,17 @@
       #bracketBtn { grid-row: 3; grid-column: 2; }
       #statsToggleBtn:hover:not(:disabled) {
         color: #ffffff;
-        background:
-          linear-gradient(var(--surface-hover), var(--surface-hover)) padding-box,
-          linear-gradient(115deg, #f472b6, #facc15, #4ade80, #38bdf8, #a78bfa) border-box;
+        background: var(--accent);
+        border-color: var(--accent);
       }
       [data-theme="light"] #statsToggleBtn:hover:not(:disabled) {
-        color: var(--text);
+        color: #ffffff;
       }
       #statsToggleBtn.stats-btn-active {
         color: #ffffff;
-        background:
-          linear-gradient(color-mix(in srgb, var(--accent) 42%, var(--surface-2)), color-mix(in srgb, var(--accent) 28%, var(--surface-2))) padding-box,
-          linear-gradient(115deg, #f472b6, #facc15, #4ade80, #38bdf8, #a78bfa) border-box;
-        box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+        background: var(--accent);
+        border-color: var(--accent);
+        box-shadow: none;
       }
       #deckPane .stats-actions {
         display: grid;
@@ -2036,8 +2053,8 @@
       gap: 4px;
       padding: 5px 8px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1px solid transparent;
+      background: var(--surface);
       cursor: pointer;
       text-align: left;
       transition: border-color 0.12s, background 0.12s;
@@ -2060,7 +2077,9 @@
     .role-stat-btn[data-role-target="draw"] { --role-bar: #3b82f6; }
     .role-stat-btn[data-role-target="removal"] { --role-bar: #ef4444; }
     .role-stat-btn[data-role-target="wipe"] { --role-bar: #f97316; }
+    .role-stat-btn[data-role-target="hate"] { --role-bar: #94a3b8; }
     .role-stat-btn[data-role-target="protect"] { --role-bar: #eab308; }
+    .role-stat-btn[data-role-target="recur"] { --role-bar: #10b981; }
     .role-stat-btn[data-role-target="tutor"] { --role-bar: #a855f7; }
     .role-stat-btn[data-role-target="combo"] { --role-bar: #ec4899; }
     .role-stat-btn[data-role-target="finisher"] { --role-bar: #f43f5e; }
@@ -2095,10 +2114,10 @@
       gap: 8px;
     }
     .chart-box {
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       border-radius: var(--radius-sm);
       padding: 8px 9px;
-      background: var(--surface-2);
+      background: var(--surface);
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -2118,7 +2137,90 @@
       gap: 2px;
       height: 100%;
       justify-content: flex-end;
-      cursor: default;
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 2px 1px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: inherit;
+      font: inherit;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .curve-col:hover,
+    .curve-col:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      outline: none;
+    }
+    /* Card Type Pie Chart in Stats */
+    .type-pie-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .type-pie-svg {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+    }
+    .type-pie-legend {
+      flex: 1;
+      min-width: 150px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+    }
+    .type-pie-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .type-pie-item:hover,
+    .type-pie-item:focus-visible {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      outline: none;
+    }
+    .type-pie-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .type-pie-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .type-pie-cnt {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .stats-role-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .curve-fill {
       width: 100%;
@@ -2713,10 +2815,10 @@
       gap: 5px;
     }
     .odds-pill-card {
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       border-radius: var(--radius-sm);
       background: var(--surface);
-      padding: 5px 7px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -2733,7 +2835,7 @@
       color: var(--accent-text);
       font-weight: 800;
     }
-    .odds-pct.good { color: #4ade80; }
+    .odds-pct.good { color: #86efac; }
     [data-theme="light"] .odds-pct.good { color: #166534; }
     .odds-pct.warn { color: var(--gold-text); }
     .odds-pct.low { color: var(--danger-text); }
@@ -2856,6 +2958,7 @@
       height: 29px;
       border-radius: 4px;
       object-fit: cover;
+      object-position: 50% 22%;
       background: var(--surface-3);
       flex-shrink: 0;
     }
@@ -3282,16 +3385,17 @@
       user-select: none;
     }
 
-    /* Land-Sculptor & Tool Button (unified sky-blue translucent family) */
+    /* Land-Sculptor & Tool Button (calm neutral at rest; accent on hover) */
     .land-sculptor-btn {
-      font-weight: 700;
-      color: var(--accent-text);
-      border-color: rgba(14, 165, 233, 0.42);
-      background: var(--accent-soft);
+      font-weight: 650;
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
     }
     .land-sculptor-btn:hover {
-      background: rgba(14, 165, 233, 0.25);
-      border-color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(14, 165, 233, 0.45);
+      color: var(--accent-text);
     }
     .accent-swatch {
       width: 28px;
@@ -3307,12 +3411,10 @@
       border-color: #ffffff;
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
     }
-    [data-theme="blaze"] .land-sculptor-btn {
-      border-color: rgba(248, 113, 113, 0.45);
-    }
     [data-theme="blaze"] .land-sculptor-btn:hover {
-      background: rgba(239, 68, 68, 0.24);
+      background: var(--accent-soft);
       border-color: var(--accent);
+      color: var(--accent-text);
     }
     .feat-grid {
       display: grid;
@@ -3524,7 +3626,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -3984,25 +4088,28 @@
       input.input, textarea.textarea { height: 38px; font-size: 16px; padding: 0 10px; }
       .select { height: 35px; font-size: 14px; padding: 0 9px; }
       .sort-row .select { height: 34px; font-size: 13.8px; }
-      .seg-group button { font-size: 12.8px; padding: 5px 10px; }
-      .chk-inline { font-size: 13px; gap: 5px; }
+      .seg-group button { font-size: 12.2px; padding: 4px 9px; }
+      #typeFilterBox .seg-group { align-self: flex-start; width: fit-content; }
+      .chk-inline { font-size: 12.5px; font-weight: 500; gap: 5px; }
 
       /* Filter Blind & Accordions scaled for thumb comfort while always leaving Search Results peeking below! */
       .filters-stack { max-height: min(44dvh, 340px); }
       .filter-blind-handle { height: 31px; padding: 0 10px; margin-top: 6px; }
       .blind-summary, .blind-action { font-size: 12.5px; }
       .blind-grip { width: 38px; height: 4.5px; }
-      details.filter-box summary { padding: 7px 10px; font-size: 13.5px; }
-      .sum-badge { font-size: 11.5px; padding: 1.5px 7px; }
-      .mana-btn { width: 34px; height: 34px; }
-      .mana-btn img { width: 22px; height: 22px; }
-      .chip-btn { padding: 4px 11px; font-size: 12.8px; }
+      details.filter-box summary { padding: 6.5px 10px; font-size: 13px; font-weight: 600; }
+      .sum-badge { font-size: 11px; padding: 1.5px 7px; }
+      .mana-btn { width: 30px; height: 30px; }
+      .mana-btn img { width: 19px; height: 19px; }
+      .chip-btn { padding: 3.5px 9px; font-size: 12px; border-color: var(--border); }
       .set-block-head { padding: 7px 9px; font-size: 13.2px; }
       .set-item { font-size: 13px; padding: 4px 4px; }
 
       /* Compact Mobile Deck Header + Blind Closer + Stretched [Tools ▸] Button so 8-10 cards are visible in #deckList */
       #deckPane > .pane-head { padding: 6px 9px 5px; gap: 0; }
       #deckPane .deck-blind-inner { gap: 5px; }
+      #deckPane .deck-controls-row .select { height: 32px; font-size: 12.6px; }
+      #deckPane .deck-controls-row .btn { height: 32px; font-size: 12.2px; padding: 0 9px; font-weight: 600; }
       #deckPane .cmdr-zone { padding: 5px 7px; gap: 4px; }
       #deckPane .stats-bar { flex-direction: column; align-items: stretch; gap: 5px; }
       #deckPane .stats-pills { width: 100%; gap: 8px; flex-wrap: wrap; }
@@ -4014,7 +4121,7 @@
         padding-top: 4px;
         border-top: 1px solid var(--border);
       }
-      #deckStatsActions .btn { justify-content: center; height: 32px; font-size: 12.6px; }
+      #deckStatsActions .btn { justify-content: center; height: 29px; font-size: 12px; font-weight: 600; }
 
       .pane-subbar { padding: 6px 11px; font-size: 13.2px; }
       .pane-subbar .count { font-size: 12.5px; }
@@ -4077,12 +4184,15 @@
       .viewer-modal {
         position: fixed;
         inset: 0;
-        background: rgba(2, 6, 23, 0.82);
+        background: rgba(2, 6, 23, 0.90);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         padding: 10px;
         z-index: 130;
         display: none;
       }
       .viewer-modal.open { display: flex; align-items: center; justify-content: center; }
+      body:has(.viewer-modal.open) .card-row.selected { border-color: transparent; background: transparent; }
       .viewer-modal.viewer-over-modal { z-index: 185; }
       .modal-head > button[data-close],
       .viewer-close { width: 32px; height: 32px; min-height: 32px; font-size: 18px; }
@@ -4348,7 +4458,7 @@
           <div class="search-row">
             <input id="searchInput" class="input" type="search" placeholder="Name, rules text (e.g. whenever) or syntax" autocomplete="off" />
             <button id="goBtn" type="button" class="btn">Go</button>
-            <button id="resetBtn" type="button" class="btn btn-primary">Reset</button>
+            <button id="resetBtn" type="button" class="btn">Reset</button>
           </div>
 
           <div id="filterBlindWrap" class="filter-blind-wrap">
@@ -4448,6 +4558,17 @@
               </div>
             </details>
 
+            <!-- Role Filter -->
+            <details class="filter-box" id="roleFilterBox">
+              <summary>
+                <span class="sum-left">▸ Role</span>
+                <span id="roleBadge" class="sum-badge" hidden></span>
+              </summary>
+              <div class="filter-body">
+                <div class="pill-row" id="roleButtons"></div>
+              </div>
+            </details>
+
             <!-- MV / Power / Toughness / Price -->
             <details class="filter-box" id="statsFilterBox">
               <summary>
@@ -4466,7 +4587,17 @@
                         <option value=">=">≥ Min</option>
                         <option value=">">&gt; More</option>
                       </select>
-                      <input id="mvVal" class="input" type="number" step="1" min="0" placeholder="e.g. 3" />
+                      <select id="mvVal" class="select">
+                        <option value="">Any</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7+">7+</option>
+                      </select>
                     </div>
                   </div>
                   <div class="stat-field">
@@ -4479,7 +4610,17 @@
                         <option value=">=">≥ Min</option>
                         <option value=">">&gt; More</option>
                       </select>
-                      <input id="powVal" class="input" type="number" step="1" placeholder="e.g. 4" />
+                      <select id="powVal" class="select">
+                        <option value="">Any</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7+">7+</option>
+                      </select>
                     </div>
                   </div>
                   <div class="stat-field">
@@ -4492,7 +4633,17 @@
                         <option value=">=">≥ Min</option>
                         <option value=">">&gt; More</option>
                       </select>
-                      <input id="touVal" class="input" type="number" step="1" placeholder="e.g. 4" />
+                      <select id="touVal" class="select">
+                        <option value="">Any</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7+">7+</option>
+                      </select>
                     </div>
                   </div>
                   <div class="stat-field">
@@ -4578,8 +4729,8 @@
             <div id="deckBlindInner" class="filter-blind-inner deck-blind-inner">
               <div class="deck-controls-row">
                 <select id="deckSelect" class="select" aria-label="Select deck"></select>
-                <button id="decksMgrBtn" type="button" class="btn btn-primary">Manage Decks</button>
-                <button id="clearDeckBtn" type="button" class="btn btn-danger">Clear</button>
+                <button id="decksMgrBtn" type="button" class="btn">Manage Decks</button>
+                <button id="clearDeckBtn" type="button" class="btn">Clear</button>
               </div>
 
               <div class="cmdr-zone">
@@ -4692,18 +4843,22 @@
             </div>
           </div>
 
-          <!-- Deck Roles Blueprint (Click/Tap Any Bar to Set Its Target) -->
+          <!-- Deck Breakdown by Card Type (Clickable Donut / Pie Chart) -->
           <div class="stats-section">
             <div class="blueprint-head">
+              <span class="blueprint-title">Card Types</span>
+              <span style="font-size:10px;color:var(--text-dim);font-weight:600;">Click to view / group by type</span>
+            </div>
+            <div id="cardTypesChart" class="type-pie-wrap"></div>
+          </div>
+
+          <!-- Deck Roles Blueprint (Desktop: click to sort/group deck; Mobile: view role cards modal) -->
+          <div class="stats-section">
+            <div class="stats-role-row">
               <span class="blueprint-title">Deck Roles &amp; Counts</span>
-              <span style="font-size:10px;color:var(--text-dim);font-weight:600;">Click/tap bar to set target</span>
+              <button id="editRolesTargetsBtn" type="button" class="btn btn-sm" style="height:24px;padding:0 8px;font-size:11px;" title="Add/delete custom roles or set optional role targets">Edit Roles &amp; Targets</button>
             </div>
             <div id="rolesHud" class="roles-hud"></div>
-            <div id="statsCustomRoleRow" style="display:flex;gap:6px;align-items:center;" hidden>
-              <input id="statsCustomRoleInp" class="input" type="text" maxlength="20" aria-label="New custom role name" placeholder="Custom role (e.g. Goblins, Blink)…" style="flex:1;" />
-              <button id="statsCustomRoleAddBtn" type="button" class="btn btn-sm btn-primary">Add</button>
-              <button id="statsCustomRoleCancelBtn" type="button" class="btn btn-sm">Cancel</button>
-            </div>
           </div>
 
           <!-- Hypergeometric Consistency Math -->
@@ -4851,18 +5006,18 @@
 
         <div id="importUrlPane" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste a public <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or <strong>EDH Lite Share URL</strong> to pull its Commander, 99, Sideboard, printings, and role tags.</p>
+            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste a public <strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or <strong>EDH Lite Share URL</strong> to pull its Commander, 99, Sideboard, printings, and role tags. For Moxfield, copy your decklist and use <strong>Paste List</strong>.</p>
             <div style="display:inline-flex;gap:5px;flex-shrink:0;">
               <button id="importPasteUrlBtn" type="button" class="btn btn-sm" title="Paste URL from clipboard">Paste</button>
               <button id="importClearUrlBtn" type="button" class="btn btn-sm" title="Clear URL box">Clear</button>
             </div>
           </div>
-          <input id="importUrlInput" class="input" type="url" aria-label="Deck URL to import" placeholder="https://moxfield.com/decks/... · archidekt.com/... · manabox.app/decks/..." autocomplete="off" />
+          <input id="importUrlInput" class="input" type="url" aria-label="Deck URL to import" placeholder="https://archidekt.com/decks/... · manabox.app/decks/... · tappedout.net/..." autocomplete="off" />
         </div>
 
         <div id="importPastePane" style="display:none;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste any decklist from <strong>ManaBox</strong> (<code>[COMMANDER]</code>), <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>EDHREC</strong>, <strong>Deckstats</strong>, or <strong>MTGGoldfish</strong> — printings, roles, and minor card spelling typos are handled automatically offline.</p>
+            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste any decklist from <strong>ManaBox</strong>, <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>EDHREC</strong>, <strong>Deckstats</strong>, or <strong>MTGGoldfish</strong> — printings, roles, and minor card spelling typos are handled automatically offline.</p>
             <div style="display:inline-flex;gap:5px;flex-shrink:0;">
               <button id="importPasteTextBtn" type="button" class="btn btn-sm" title="Paste decklist from clipboard">Paste</button>
               <button id="importClearTextBtn" type="button" class="btn btn-sm" title="Clear pasted text">Clear</button>
@@ -5001,6 +5156,13 @@
           <input id="singleTargetInp" class="input clean-num-inp" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Auto" style="width:96px;height:34px;font-size:14px;" />
         </div>
         <div id="targetsGrid" class="stat-grid" hidden></div>
+        <div id="targetsCustomRoleWrap" style="display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid var(--border);margin-top:4px;" hidden>
+          <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Add Custom Role</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input id="statsCustomRoleInp" class="input" type="text" maxlength="20" aria-label="New custom role name" placeholder="e.g. Blink, Tokens, Goblins…" style="flex:1;height:30px;" />
+            <button id="statsCustomRoleAddBtn" type="button" class="btn btn-sm btn-primary" style="height:30px;">Add</button>
+          </div>
+        </div>
       </div>
       <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:6px;">
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -5043,15 +5205,24 @@
           <canvas id="deckCardPreviewCanvas" width="1200" height="630"></canvas>
         </div>
 
-        <!-- Section 1: Theme -->
+        <!-- Section 0: Showcase Card -->
         <div class="dc-box">
-          <div class="dc-box-title">Theme</div>
+          <div class="dc-box-title">Showcase Card</div>
+          <div class="dc-field">
+            <label for="dcShowcaseCardSel">Main Portrait Art</label>
+            <select id="dcShowcaseCardSel" class="select"></select>
+          </div>
+        </div>
+
+        <!-- Section 1: Theme & Borders -->
+        <div class="dc-box">
+          <div class="dc-box-title">Theme &amp; Borders</div>
           <div class="dc-grid">
             <div class="dc-field">
               <label for="dcThemeSel">Background Color</label>
               <select id="dcThemeSel" class="select">
                 <option value="identity">Deck Identity (Commander Colors)</option>
-                <option value="art">Commander Art Colors</option>
+                <option value="art">Showcase Art Colors</option>
                 <option value="dark">App Theme — Valiant</option>
                 <option value="blaze">App Theme — Blaze</option>
               </select>
@@ -5069,6 +5240,30 @@
                 <input id="dcAccentInp" type="color" style="width:30px;height:24px;border:1px solid var(--border);border-radius:5px;padding:1px;background:transparent;cursor:pointer;" aria-label="Custom accent color" title="Custom color" />
                 <button id="dcAccentResetBtn" type="button" class="btn btn-sm" style="height:24px;padding:0 7px;">Auto</button>
               </div>
+            </div>
+          </div>
+          <div class="dc-grid">
+            <div class="dc-field">
+              <label for="dcOuterBorderSel">Overall Border</label>
+              <select id="dcOuterBorderSel" class="select">
+                <option value="identity">Deck Identity Gradient</option>
+                <option value="accent">Accent Solid</option>
+                <option value="double">Double Bevel</option>
+                <option value="gold">Metallic Gold</option>
+                <option value="rainbow">Rainbow Foil</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="dc-field">
+              <label for="dcCmdrBorderSel">Commander Box Border</label>
+              <select id="dcCmdrBorderSel" class="select">
+                <option value="double">Double Bevel (Accent)</option>
+                <option value="accent">Accent Solid</option>
+                <option value="identity">Deck Identity Gradient</option>
+                <option value="gold">Metallic Gold</option>
+                <option value="rainbow">Rainbow Foil</option>
+                <option value="none">None</option>
+              </select>
             </div>
           </div>
           <div class="dc-field">
@@ -5126,57 +5321,72 @@
               </div>
             </div>
           </div>
-          <div class="dc-field">
-            <label for="dcSummaryInp">Deck Summary</label>
-            <textarea id="dcSummaryInp" class="input" rows="2" maxlength="190" placeholder="Tell us what your deck does and how it wins…" style="resize:vertical;min-height:46px;"></textarea>
-          </div>
-          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-            <div class="dc-field" style="flex:1;min-width:160px;">
-              <label for="dcAuthorInp">Builder Name (optional)</label>
-              <input id="dcAuthorInp" class="input" type="text" maxlength="32" placeholder="Shown as Brewed by …" autocomplete="off" />
-            </div>
-            <div class="dc-field" style="flex:1;min-width:165px;">
-              <label for="dcCornerWidgetSel">Top-Right Extra</label>
-              <select id="dcCornerWidgetSel" class="select">
-                <option value="none">None (Clean)</option>
-                <option value="pips">Color Pip Bar</option>
-                <option value="audit">Bracket &amp; Combo Audit</option>
-                <option value="wincon">Wincon / Finisher</option>
-                <option value="meta">Builder &amp; Date Stamp</option>
-                <option value="watermark">Mana Watermark</option>
-              </select>
-            </div>
-            <label class="chk-inline" style="font-size:12px;padding-bottom:6px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <label class="chk-inline" style="font-size:12px;">
+              <input id="dcShowSummaryChk" type="checkbox" checked />
+              <span>Show Deck Summary</span>
+            </label>
+            <label class="chk-inline" style="font-size:12px;">
               <input id="dcShowPriceChk" type="checkbox" checked />
               <span>Show estimated price</span>
             </label>
           </div>
+          <div id="dcSummaryWrap" class="dc-field">
+            <label for="dcSummaryInp">Deck Summary</label>
+            <textarea id="dcSummaryInp" class="input" rows="2" maxlength="190" placeholder="Tell us what your deck does and how it wins…" style="resize:vertical;min-height:46px;"></textarea>
+          </div>
+          <div class="dc-field">
+            <label for="dcAuthorInp">Builder Name (optional)</label>
+            <input id="dcAuthorInp" class="input" type="text" maxlength="32" placeholder="Shown as Brewed by …" autocomplete="off" />
+          </div>
         </div>
 
-        <!-- Section 3: Bottom Panels (Left & Right) -->
+        <!-- Section 3: Panels (Middle, Bottom-Left, Bottom-Right — all share same options) -->
         <div class="dc-box">
-          <div class="dc-box-title">Bottom Panels</div>
+          <div class="dc-box-title">Panels</div>
+          <div class="dc-field">
+            <label for="dcCornerWidgetSel">Middle Panel</label>
+            <select id="dcCornerWidgetSel" class="select">
+              <option value="none">None</option>
+              <option value="types">Card Types</option>
+              <option value="roles">Roles</option>
+              <option value="curve">Mana Curve</option>
+              <option value="featured">Card Box</option>
+            </select>
+          </div>
           <div class="dc-grid">
             <div class="dc-field">
-              <label for="dcLeftPanelSel">Left Panel</label>
+              <label for="dcLeftPanelSel">Bottom-Left Panel</label>
               <select id="dcLeftPanelSel" class="select">
                 <option value="curve">Mana Curve</option>
-                <option value="roles">Role Breakdown</option>
-                <option value="featured">Featured Cards</option>
+                <option value="roles">Roles</option>
+                <option value="types">Card Types</option>
+                <option value="featured">Card Box</option>
+                <option value="none">None</option>
               </select>
             </div>
             <div class="dc-field">
-              <label for="dcRightPanelSel">Right Panel</label>
+              <label for="dcRightPanelSel">Bottom-Right Panel</label>
               <select id="dcRightPanelSel" class="select">
+                <option value="roles">Roles</option>
                 <option value="curve">Mana Curve</option>
-                <option value="roles">Role Breakdown</option>
-                <option value="featured">Featured Cards</option>
+                <option value="types">Card Types</option>
+                <option value="featured">Card Box</option>
+                <option value="none">None</option>
               </select>
             </div>
           </div>
           <div id="dcFeaturedControls" class="dc-field" hidden>
+            <div class="dc-field" style="margin-bottom:6px;">
+              <label for="dcFeaturedTitleSel">Card Box Title</label>
+              <select id="dcFeaturedTitleSel" class="select">
+                <option value="Featured Cards">Featured Cards</option>
+                <option value="Best In Deck">Best In Deck</option>
+                <option value="Combo Showcase">Combo Showcase</option>
+              </select>
+            </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <span class="dc-lbl">Add up to 7 cards</span>
+              <span class="dc-lbl">Add 1–7 cards</span>
               <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:190px;max-width:340px;">
                 <input id="dcFeaturedSearchInp" class="input" type="search" list="dcFeaturedList" placeholder="Search card in deck…" autocomplete="off" style="flex:1;min-width:0;" />
                 <datalist id="dcFeaturedList"></datalist>
@@ -5534,7 +5744,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.1</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.2</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5603,7 +5813,7 @@
             </div>
             <div class="feat-card">
               <strong>Stats &amp; Sample Hand Tester</strong>
-              <span>Open <strong>Stats</strong> (sideboard excluded) for clickable breakdowns of <strong>Est. Price</strong> (with global provider switcher &amp; unpriced cards), <strong>Karsten Land Rec.</strong> formula, <strong>Early Engines</strong>, <strong>Colored Pips vs. Producers</strong> (incl. MV &le; 2 ramp), and <strong>Role</strong> bars with <strong>Show in deck</strong> filtering. Check hypergeometric odds (<code>2–3</code> / <code>2–4</code> openers, <code>&ge;3 by T3</code> / <code>&ge;4 by T4</code> / <code>&ge;5 by T5</code>) and click <strong>Sample Hand</strong> to test opening 7s and London Mulligans in a modal.</span>
+              <span>Open <strong>Stats</strong> (sideboard excluded) for clickable breakdowns of <strong>Est. Price</strong> (with global provider switcher &amp; unpriced cards), <strong>Karsten Land Rec.</strong> formula, <strong>Early Engines</strong>, <strong>Colored Pips vs. Producers</strong> (incl. MV &le; 2 ramp), <strong>Card Types</strong> pie chart, <strong>Mana Curve</strong> bars, and <strong>Roles</strong> (plus unified <strong>Edit Roles &amp; Targets</strong>). Check hypergeometric odds (<code>2–3</code> / <code>2–4</code> openers, <code>&ge;3 by T3</code> / <code>&ge;4 by T4</code> / <code>&ge;5 by T5</code>) and click <strong>Sample Hand</strong> to test opening 7s and London Mulligans in a modal.</span>
             </div>
             <div class="feat-card">
               <strong>Rulebreaker Commanders</strong>
@@ -5611,7 +5821,7 @@
             </div>
             <div class="feat-card">
               <strong>Import, Export &amp; Deck Card Studio</strong>
-              <span>Import URLs, text lists, or <code>.csv</code> files from <strong>ManaBox</strong>, <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, and <strong>EDHREC</strong> with automatic typo healing and quantity-prioritized custom roles. Export as text, backup archive, compact share link, or customizable <strong>Deck Card Studio</strong> PNG (sticky live preview, Top-Right Extras, and independent Left/Right Curve, Roles, or Featured Cards panels).</span>
+              <span>Import URLs (<strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>), text lists, or <code>.csv</code> files (including <strong>Moxfield</strong> &amp; <strong>EDHREC</strong>) with automatic typo healing and quantity-prioritized custom roles. Export as text, backup archive, compact share link, or customizable <strong>Deck Card Studio</strong> PNG (sticky live preview, Showcase Card picker, border styles, watermark wash, and 3 swappable Card Types, Roles, Mana Curve, or Card Box panels).</span>
             </div>
           </div>
         </div>
@@ -5646,6 +5856,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.2:</strong> 10-role taxonomy, clickable Stats, Deck Card Studio redesign &amp; UI polish — expanded core roles to 10 single-verb game actions (<strong>Ramp</strong> incl. extra land drops, <strong>Draw</strong>, <strong>Tutor</strong>, <strong>Remove</strong>, <strong>Wipe</strong>, <strong>Hate</strong>, <strong>Protect</strong>, <strong>Recur</strong>, <strong>Combo</strong>, <strong>Finish</strong>) backed by 2,000+ curated staples; added Search <strong>Role</strong> filter, <code>0–6 / 7+</code> MV/P/T dropdowns, richer filter summary badges, printing-aware Search thumbnails &amp; upward-biased portrait crops; added clickable <strong>Card Types</strong> pie chart, <strong>Mana Curve</strong>, and <strong>Roles</strong> in <strong>Stats</strong> (desktop auto-groups &amp; scrolls the Decklist; mobile opens breakdown modals) plus unified <strong>Edit Roles &amp; Targets</strong>; redesigned <strong>Deck Card Studio</strong> with <strong>Showcase Card</strong> art picker, configurable outer/commander borders, mana watermark wash, optional summary toggle, and 3 swappable panels (<strong>Card Types</strong>, <strong>Roles</strong>, <strong>Mana Curve</strong>, <strong>Card Box</strong>); directed Moxfield imports to <strong>Paste List</strong> / file import; and unified Valiant &amp; Blaze color tokens, calmer borders, hover-revealed desktop <code>+ Role</code> pills, and sleeker WCAG 2.2 AA mobile filter &amp; Deck blind controls.</li>
             <li><strong>v1.0.1:</strong> Post-launch import &amp; mobile polish — fixed <strong>Moxfield</strong> Line 1 Commander import with <code>SIDEBOARD:</code> sections; fixed <strong>Archidekt</strong> short category tags, apostrophes in color labels, and skipped non-deck token lines; upgraded generic imported <strong>Removal</strong> tags to <strong>Wipe</strong> on board wipes; scoped imported roles per deck and defaulted empty decks to <strong>Replace Current Deck</strong> (with full reset); and improved mobile <strong>Filter Blind</strong> height, touch scrolling, and top scroll reset.</li>
             <li><strong>v1.0.0:</strong> Initial public release of <strong>EDH Lite</strong> on <strong>edhlite.app</strong> — offline-first Commander deck builder with Scryfall-syntax search, Dec. 2026 Brackets &amp; 59 Game Changers, 134k+ offline Commander Spellbook combos (with 1-card-away suggestions), Land-Sculptor, Cut Aid (selected candidates pinned at top), automatic role tagging &amp; custom roles, hypergeometric odds &amp; London Mulligan tester, 4-provider price switching, typo-healing imports, and Deck Card Studio PNG exports.</li>
           </ul>
@@ -5665,12 +5876,13 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastActionBtn" type="button" class="toast-action" hidden></button></div>
 
-  <script src="./offline-engine.js?v=36"></script>
+  <script src="./staple-roles.js?v=2"></script>
+  <script src="./offline-engine.js?v=37"></script>
   <script>
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.1';
+      const APP_SHELL_VERSION = 'v1.0.2';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -5822,217 +6034,26 @@
         { id: 5, short: 'B5', title: 'Bracket 5 — Unlimited', desc: 'Unlimited Game Changers, Fast Mana, Combos & Mass Land Denial (cEDH & unrestricted).' }
       ];
 
-      const MAX_CUSTOM_ROLES = 4; // 8 core + up to 4 custom = max 12 roles (exact 2x6 grid in Stats)
+      const MAX_CUSTOM_ROLES = 4; // 10 core + up to 4 custom = max 14 roles (exact 2x7 grid in Stats)
 
+      // Systematic single-verb role taxonomy covering all functional MTG game actions:
+      // Ramp (mana), Draw (card advantage), Tutor (library selection/denial), Remove (single-target answer),
+      // Wipe (mass board/graveyard reset), Hate (stax/locks/asymmetric denial), Protect (shield/counter defense),
+      // Recur (graveyard recovery), Combo (infinite/lock loop), Finish (game closer).
       const ROLES = [
-        { id: 'ramp', label: 'Ramp', cls: 'role-ramp', desc: 'Accelerates your mana ahead of your once-per-turn land drop (mana rocks, dorks, land-ramp spells or multi-mana lands, and Treasure engines at MV ≤ 4).' },
-        { id: 'draw', label: 'Draw', cls: 'role-draw', desc: 'Refills your hand or generates repeatable card advantage through draw, cantrips, or impulse exile-cast engines.' },
-        { id: 'removal', label: 'Removal', cls: 'role-removal', desc: 'Answers a single problematic threat or spell via targeted destroy, exile, bounce, fight, or countermagic.' },
-        { id: 'wipe', label: 'Wipe', cls: 'role-wipe', desc: 'Resets or sweeps multiple creatures or permanents across the battlefield at once.' },
-        { id: 'protect', label: 'Protect', cls: 'role-protect', desc: 'Shields your board, Commander, or spells from removal and wipes (hexproof, indestructible, phasing, or counter-protection).' },
-        { id: 'tutor', label: 'Tutor', cls: 'role-tutor', desc: 'Searches your library for a specific nonland threat, answer, or engine piece.' },
+        { id: 'ramp', label: 'Ramp', cls: 'role-ramp', desc: 'Accelerates mana ahead of your once-per-turn land drop (rocks, dorks, land ramp, extra land drops, Treasure engines, rituals, cost reducers, and mana doublers at any MV).' },
+        { id: 'draw', label: 'Draw', cls: 'role-draw', desc: 'Refills your hand or generates repeatable card advantage via draw, cantrips, or impulse exile-cast engines.' },
+        { id: 'tutor', label: 'Tutor', cls: 'role-tutor', desc: 'Searches your library for a nonland threat, answer, or engine piece — or steals/hijacks opponents’ tutors.' },
+        { id: 'removal', label: 'Remove', cls: 'role-removal', desc: 'Answers a single target via destroy, exile (including single graveyard card), bounce, tuck, fight, or forced sacrifice.' },
+        { id: 'wipe', label: 'Wipe', cls: 'role-wipe', desc: 'Sweeps multiple permanents across the battlefield or exiles all cards from one or more graveyards.' },
+        { id: 'hate', label: 'Hate', cls: 'role-hate', desc: 'Restricts or taxes opponents’ game actions (stax, rule-setting locks, anti-search, anti-ETB, anti-graveyard, mana denial).' },
+        { id: 'protect', label: 'Protect', cls: 'role-protect', desc: 'Shields your board, Commander, or spells from interaction (hexproof, indestructible, phasing, fog, or defensive counters).' },
+        { id: 'recur', label: 'Recur', cls: 'role-recur', desc: 'Returns cards from your graveyard to hand, battlefield, or top of library (reanimation, regrowth, recursion loops).' },
         { id: 'combo', label: 'Combo', cls: 'role-combo', desc: 'Forms a deterministic infinite, game-winning, or lock loop alongside 1–2 other cards in your deck.' },
-        { id: 'finisher', label: 'Finisher', cls: 'role-finisher', desc: 'Converts a developed board or big mana turn into eliminating opponents (overruns, extra combats, damage multipliers, or lethal drains).' }
+        { id: 'finisher', label: 'Finish', cls: 'role-finisher', desc: 'Converts advantage into winning (overruns, extra combats, damage multipliers, lethal drains, or alt-wincons).' }
       ];
 
-      const STAPLE_ROLES = {
-        'sol ring': ['ramp'],
-        'arcane signet': ['ramp'],
-        'fellwar stone': ['ramp'],
-        'mind stone': ['ramp'],
-        'thought vessel': ['ramp'],
-        'birds of paradise': ['ramp'],
-        'delighted halfling': ['ramp'],
-        'three visits': ['ramp'],
-        "nature's lore": ['ramp'],
-        'farseek': ['ramp'],
-        'cultivate': ['ramp'],
-        "kodama's reach": ['ramp'],
-        'rampant growth': ['ramp'],
-        'skyshroud claim': ['ramp'],
-        'harrow': ['ramp'],
-        'roiling regrowth': ['ramp'],
-        'dark ritual': ['ramp'],
-        'cabal ritual': ['ramp'],
-        "jeska's will": ['ramp'],
-        'lotus petal': ['ramp'],
-        'mana vault': ['ramp'],
-        'mana crypt': ['ramp'],
-        'chrome mox': ['ramp'],
-        'mox diamond': ['ramp'],
-        'mox opal': ['ramp'],
-        'ancient tomb': ['ramp'],
-        'dockside extortionist': ['ramp'],
-        'ragavan, nimble pilferer': ['ramp'],
-        'command tower': [],
-        'demonic consultation': [],
-        'tainted pact': [],
-        'rest in peace': [],
-        'bojuka bog': [],
-        'smothering tithe': ['ramp'],
-        'rhystic study': ['draw'],
-        'mystic remora': ['draw'],
-        'esper sentinel': ['draw'],
-        'sylvan library': ['draw'],
-        'phyrexian arena': ['draw'],
-        'necropotence': ['draw'],
-        'black market connections': ['draw'],
-        'the one ring': ['draw'],
-        'guardian project': ['draw'],
-        'beast whisperer': ['draw'],
-        'toski, bearer of secrets': ['draw'],
-        'coastal piracy': ['draw'],
-        'bident of thassa': ['draw'],
-        'reconnaissance mission': ['draw'],
-        'trouble in pairs': ['draw'],
-        'enduring innocence': ['draw'],
-        'kindred discovery': ['draw'],
-        'pollywog prodigy': ['draw'],
-        'faerie mastermind': ['draw'],
-        'ledger shredder': ['draw'],
-        'professional face-breaker': ['ramp', 'draw'],
-        'food chain': ['combo', 'ramp'],
-        'ad nauseam': ['combo', 'draw'],
-        'displacer kitten': ['combo'],
-        "thassa's oracle": ['combo', 'finisher'],
-        'underworld breach': ['combo'],
-        'isochron scepter': ['combo'],
-        'kiki-jiki, mirror breaker': ['combo'],
-        'splinter twin': ['combo'],
-        'exquisite blood': ['combo'],
-        'sanguine bond': ['combo'],
-        'walking ballista': ['combo', 'finisher'],
-        "ashnod's altar": ['combo', 'ramp'],
-        'phyrexian altar': ['combo', 'ramp'],
-        'staff of domination': ['combo'],
-        'umbral mantle': ['combo'],
-        'aggravated assault': ['combo', 'finisher'],
-        'helm of the host': ['combo'],
-        'swords to plowshares': ['removal'],
-        'path to exile': ['removal'],
-        'beast within': ['removal'],
-        'generous gift': ['removal'],
-        'chaos warp': ['removal'],
-        'anguished unmaking': ['removal'],
-        "assassin's trophy": ['removal'],
-        'despark': ['removal'],
-        'tear asunder': ['removal'],
-        'stroke of midnight': ['removal'],
-        'deadly rollick': ['removal'],
-        "sheoldred's edict": ['removal'],
-        'soul shatter': ['removal'],
-        'imprisoned in the moon': ['removal'],
-        'darksteel mutation': ['removal'],
-        "kenrith's transformation": ['removal'],
-        'song of the dryads': ['removal'],
-        'pongify': ['removal'],
-        'rapid hybridization': ['removal'],
-        'resculpt': ['removal'],
-        'reality shift': ['removal'],
-        "nature's claim": ['removal'],
-        'abrupt decay': ['removal'],
-        'snuff out': ['removal'],
-        'vandalblast': ['removal', 'wipe'],
-        'cyclonic rift': ['wipe'],
-        'toxic deluge': ['wipe'],
-        'farewell': ['wipe'],
-        'blasphemous act': ['wipe'],
-        'blasphemous edict': ['wipe'],
-        'wrath of god': ['wipe'],
-        'damnation': ['wipe'],
-        'vanquish the horde': ['wipe'],
-        'the meathook massacre': ['wipe'],
-        "black sun's zenith": ['wipe'],
-        'fire covenant': ['wipe'],
-        'culling ritual': ['wipe', 'ramp'],
-        'austere command': ['wipe'],
-        'merciless eviction': ['wipe'],
-        'ruinous ultimatum': ['wipe'],
-        'supreme verdict': ['wipe'],
-        'path of peril': ['wipe'],
-        'delayed blast fireball': ['wipe'],
-        'all is dust': ['wipe'],
-        "ezuri's predation": ['wipe'],
-        'living death': ['wipe'],
-        'decree of pain': ['wipe', 'draw'],
-        'kindred dominance': ['wipe'],
-        "in garruk's wake": ['wipe'],
-        'plague wind': ['wipe'],
-        'chain reaction': ['wipe'],
-        'bane of progress': ['wipe'],
-        'hour of revelation': ['wipe'],
-        'cleansing nova': ['wipe'],
-        'organic extinction': ['wipe'],
-        'damning verdict': ['wipe'],
-        'wave goodbye': ['wipe'],
-        'winds of abandon': ['removal', 'wipe'],
-        'heroic intervention': ['protect'],
-        "teferi's protection": ['protect'],
-        'flawless maneuver': ['protect'],
-        'deflecting swat': ['protect'],
-        'fierce guardianship': ['protect'],
-        'force of will': ['protect'],
-        'force of negation': ['protect'],
-        'swan song': ['protect'],
-        "an offer you can't refuse": ['protect'],
-        "dovin's veto": ['protect'],
-        'veil of summer': ['protect'],
-        'silence': ['protect'],
-        'boros charm': ['protect'],
-        'lightning greaves': ['protect'],
-        'swiftfoot boots': ['protect'],
-        'mithril coat': ['protect'],
-        "commander's plate": ['protect'],
-        'selfless spirit': ['protect'],
-        'mother of runes': ['protect'],
-        'giver of runes': ['protect'],
-        'skrelv, defector mite': ['protect'],
-        'clever concealment': ['protect'],
-        "galadriel's dismissal": ['protect'],
-        'flare of fortitude': ['protect'],
-        "dawn's truce": ['protect'],
-        'everybody lives!': ['protect'],
-        'demonic tutor': ['tutor'],
-        'vampiric tutor': ['tutor'],
-        'enlightened tutor': ['tutor'],
-        'worldly tutor': ['tutor'],
-        'mystical tutor': ['tutor'],
-        'entomb': ['tutor'],
-        'unmarked grave': ['tutor'],
-        'gamble': ['tutor'],
-        'imperial seal': ['tutor'],
-        'personal tutor': ['tutor'],
-        'sylvan tutor': ['tutor'],
-        "eladamri's call": ['tutor'],
-        'chord of calling': ['tutor'],
-        "green sun's zenith": ['tutor'],
-        'natural order': ['tutor'],
-        'birthing pod': ['tutor'],
-        'neoform': ['tutor'],
-        'eldritch evolution': ['tutor'],
-        'trinket mage': ['tutor'],
-        'tribute mage': ['tutor'],
-        'trophy mage': ['tutor'],
-        'spellseeker': ['tutor'],
-        'recruiter of the guard': ['tutor'],
-        'imperial recruiter': ['tutor'],
-        'craterhoof behemoth': ['finisher'],
-        'moonshaker cavalry': ['finisher'],
-        'triumph of the hordes': ['finisher'],
-        "akroma's will": ['finisher', 'protect'],
-        'torment of hailfire': ['finisher'],
-        'exsanguinate': ['finisher'],
-        'crackle with power': ['finisher'],
-        'insurrection': ['finisher'],
-        'finale of devastation': ['tutor', 'finisher'],
-        'jetmir, nexus of revels': ['finisher'],
-        'aetherflux reservoir': ['combo', 'finisher'],
-        'rise of the dark realms': ['finisher'],
-        'gray merchant of asphodel': ['finisher'],
-        'overwhelming stampede': ['finisher'],
-        'beastmaster ascension': ['finisher'],
-        'savage beating': ['finisher']
-      };
+      const STAPLE_ROLES = window.EDHLiteStapleRoles || Object.create(null);
 
       const BLOCK_RULES = [
         ['Marvel', /\b(marvel|spider-man|avengers|x-men)\b/i],
@@ -6393,19 +6414,27 @@
         const theme = ['identity', 'art', 'dark', 'blaze'].includes(p.theme) ? p.theme : 'identity';
         const accent = /^#[0-9a-fA-F]{6}$/.test(String(p.accent || '')) ? String(p.accent) : '';
         const panelMode = p.panelMode === 'featured' || p.panelMode === 'showcase' || p.panelMode === 'hand' ? 'featured' : 'roles';
-        const validPanel = (v, fallback) => (v === 'curve' || v === 'roles' || v === 'featured') ? v : fallback;
+        const validPanel = (v, fallback) => ['none', 'curve', 'roles', 'types', 'featured'].includes(v) ? v : fallback;
         const leftPanel = validPanel(p.leftPanel, 'curve');
         const rightPanel = validPanel(p.rightPanel, panelMode);
         const bgIntensity = ['subtle', 'bold', 'vivid'].includes(p.bgIntensity) ? p.bgIntensity : 'bold';
-        const cornerWidget = ['none', 'pips', 'audit', 'wincon', 'meta', 'watermark'].includes(p.cornerWidget) ? p.cornerWidget : 'none';
+        const cornerWidget = validPanel(p.cornerWidget, 'none');
+        const validBorder = (v, fallback) => ['identity', 'accent', 'double', 'gold', 'rainbow', 'none'].includes(v) ? v : fallback;
+        const outerBorder = validBorder(p.outerBorder, 'identity');
+        const cmdrBorder = validBorder(p.cmdrBorder, 'double');
+        const featuredTitle = ['Featured Cards', 'Best In Deck', 'Combo Showcase'].includes(p.featuredTitle) ? p.featuredTitle : 'Featured Cards';
         const legacyCards = Array.isArray(p.featuredCards)
           ? p.featuredCards
           : (Array.isArray(p.showcase) && p.showcase.length ? p.showcase : p.dreamHand);
         return {
           theme,
           accent,
+          outerBorder,
+          cmdrBorder,
+          showcaseCard: cleanStr(p.showcaseCard, 120),
           tagline: cleanStr(p.tagline, 48),
           summary: cleanStr(p.summary, 190),
+          showSummary: p.showSummary !== undefined ? Boolean(p.showSummary) : true,
           author: cleanStr(p.author, 32),
           showPrice: p.showPrice !== undefined ? Boolean(p.showPrice) : true,
           bgCard: cleanStr(p.bgCard, 120),
@@ -6414,6 +6443,7 @@
           panelMode: rightPanel === 'featured' ? 'featured' : 'roles',
           leftPanel,
           rightPanel,
+          featuredTitle,
           featuredCards: cleanNameList(legacyCards, 7)
         };
       }
@@ -6803,6 +6833,7 @@
         selectedTypes: new Set(),
         selectedSets: new Set(),
         selectedRarities: new Set(),
+        selectedRoles: new Set(),
         gcFilterMode: null, // null | 'only' | 'fast' | 'exclude'
         bracketPoolFilter: 0, // 0 | 2 | 3 | 4
         searchGroup: 'mv', // 'type' | 'role' | 'mv' | 'color' | 'none'
@@ -6939,6 +6970,9 @@
         rarityButtons: $('rarityButtons'),
         rarityBadge: $('rarityBadge'),
 
+        roleButtons: $('roleButtons'),
+        roleBadge: $('roleBadge'),
+
         mvOp: $('mvOp'), mvVal: $('mvVal'),
         powOp: $('powOp'), powVal: $('powVal'),
         touOp: $('touOp'), touVal: $('touVal'),
@@ -6991,6 +7025,9 @@
         sampleHandBtn: $('sampleHandBtn'),
         telemetryStrip: $('telemetryStrip'),
         rolesHud: $('rolesHud'),
+        editRolesTargetsBtn: $('editRolesTargetsBtn'),
+        cardTypesChart: $('cardTypesChart'),
+        targetsCustomRoleWrap: $('targetsCustomRoleWrap'),
         statsCustomRoleRow: $('statsCustomRoleRow'),
         statsCustomRoleInp: $('statsCustomRoleInp'),
         statsCustomRoleAddBtn: $('statsCustomRoleAddBtn'),
@@ -7505,7 +7542,7 @@
         const fImg = pickImageUri(f?.image_uris, kind);
         if (fImg) return fImg;
         if (card.id && /^[A-Za-z0-9-]+$/.test(String(card.id))) {
-          const ver = (kind === 'art_crop' || kind === 'art') ? 'art' : 'grid';
+          const ver = (kind === 'art_crop' || kind === 'art') ? 'art_crop' : 'normal';
           const faceParam = faceIdx === 1 ? '&face=back' : '';
           return `${SCRYFALL_API}/cards/${encodeURIComponent(String(card.id))}?format=image&version=${ver}${faceParam}`;
         }
@@ -8062,7 +8099,6 @@
 
         if (STAPLE_ROLES[key]) {
           STAPLE_ROLES[key].forEach((rid) => {
-            if (rid === 'ramp' && cmc > 4) return;
             found.add(rid);
           });
         } else {
@@ -8075,27 +8111,37 @@
 
             if (!isLandFace) {
               // Non-land face (including the spell front face of MDFC Spell // Lands)
-              if (cmc <= 4 && /search your library for (?:a|an|up to).*land.*onto the battlefield|add \{|(?:creates?|create) (?:a|two|three|four|x|\d+) .*treasure token|mana of any color/.test(txt)) {
+              if (/search your library for (?:a|an|up to).*?\b(?:land|plains|island|swamp|mountain|forest)\b.*?onto the battlefield|\badds? (?:an additional )?(?:\{|(?:one|two|three|four|x|\d+) mana\b)|(?:creates?|create) (?:a|two|three|four|x|\d+) .*treasure token|mana of any color|spells? (?:you cast )?cost (?:\{[0-9wubrgc]+\})+ less to cast|play (?:an|two|three|\d+) additional lands?\b|put a land card from your hand onto the battlefield/.test(txt)) {
                 found.add('ramp');
               }
               if (
-                /draw (?:a|two|three|four|five|x|\d+) cards?/.test(txt)
+                /draw (?:a|two|three|four|five|x|\d+) cards?|draw cards equal to/.test(txt)
                 || (/whenever .* draw a card/.test(txt) && !/whenever an? opponent draws/.test(txt))
                 || /exile the top .* you may (?:play|cast)/.test(txt)
               ) {
                 found.add('draw');
               }
-              if (/destroy (?:target|up to)|exile (?:target|up to)|return target .* to its owner's hand|put target .* on (?:top|the bottom) of|deals (?:x|\d+) damage to target|fights? target|target creature gets -\d+\/-\d+|each opponent sacrifices a|target player sacrifices a/.test(txt)) {
+              if (/destroy (?:target|up to)|exile (?:target|up to)|return target .* to its owner's hand|put target .* on (?:top|the bottom) of|deals (?:x|\d+) damage to (?:any target|(?:up to (?:one|two|three|\d+) )?target (?:creature|planeswalker|permanent|battle|artifact|enchantment))|fights? target|target creature gets -\d+\/-\d+|each opponent sacrifices a|target player sacrifices a/.test(txt)) {
                 found.add('removal');
               }
-              const wipeTxt = txt.replace(/exile all cards from [^.;,]+(?:library|graveyard|hand)/g, ' ');
-              if (/\b(?:destroy|exile) (?:all|each) (?:other )?(?:[a-z-]+ ){0,2}(?:creatures?|nonland|artifacts?|enchantments?|permanents?|planeswalkers?)\b|\ball (?:other )?creatures get -(?:x|\d+)\/-(?:x|\d+)\b|\breturn all (?:other )?(?:nonland )?(?:creatures?|permanents?|artifacts?|enchantments?) to their owners' hands\b|\beach player sacrifices (?:all|half|each|x)\b|\bdeals (?:x|\d+|damage equal to [^.,;]+) damage to each (?:other )?creature\b/.test(wipeTxt)) {
+              const wipeTxt = txt.replace(/exile all cards from [^.;,]+(?:library|hand)/g, ' ');
+              if (/\b(?:destroy|exile) (?:all|each) (?:other )?(?:[a-z-]+ ){0,2}(?:creatures?|nonland|artifacts?|enchantments?|permanents?|planeswalkers?)\b|\bexile all cards from (?:target|each|all)(?: player's| opponent's)? graveyards?\b|\ball (?:other )?creatures get -(?:x|\d+)\/-(?:x|\d+)\b|\breturn all (?:other )?(?:nonland )?(?:creatures?|permanents?|artifacts?|enchantments?) to their owners' hands\b|\beach player sacrifices (?:all|half|each|x)\b|\bdeals (?:x|\d+|damage equal to [^.,;]+) damage to each (?:other )?creature\b/.test(wipeTxt)) {
                 found.add('wipe');
               }
-              if (/(?:gains?|have|has|get) (?:hexproof|indestructible|shroud|protection from)|phases? out|counter target|change the target of target|when (?:that|this|target) creature dies.* return .* to the battlefield|prevent all (?:combat )?damage/.test(txt)) {
+              if (/opponents? can't (?:cast|search|draw|activate|gain life)|players can't (?:cast more than|search|draw more than)|nonbasic lands are mountains|activated abilities of .* can't be activated|if a card or token would be put into a graveyard.*exile it|spells? cost \{[0-9]+\} more to cast|(?:permanents|creatures|artifacts|lands)(?: your opponents control)? enter(?: the battlefield)? tapped|creatures don't untap/.test(txt)) {
+                found.add('hate');
+              }
+              if (/counter target (?:spell|noncreature|creature|instant|sorcery|activated|triggered)/.test(txt)) {
+                found.add('protect');
+                found.add('removal');
+              }
+              if (/(?:gains?|have|has|get) (?:hexproof|indestructible|shroud|protection from)|phases? out|change the target of target|when (?:that|this|target) creature dies.* return .* to the battlefield|prevent all (?:combat )?damage/.test(txt)) {
                 found.add('protect');
               }
-              if (/search your library for (?:a|an|up to (?:two|three|\d+)) (?:card|creature|artifact|enchantment|instant|sorcery|planeswalker|legendary|nonland)|\btransmute\b|\btransfigure\b/.test(txt)) {
+              if (/return (?:target|up to (?:two|three|\d+)|all) [^.;\n]* from (?:your|a) graveyard to (?:your hand|the battlefield|top of)|put (?:target|up to (?:two|three|\d+)) [^.;\n]* card from (?:your|a) graveyard onto the battlefield/.test(txt)) {
+                found.add('recur');
+              }
+              if (/search your library for (?:a|an|up to (?:two|three|\d+)) (?:card|creature|artifact|enchantment|equipment|instant|sorcery|planeswalker|legendary|nonland)|\btransmute\b|\btransfigure\b|you control (?:your )?opponents? while they're searching/.test(txt)) {
                 found.add('tutor');
               }
               if (
@@ -8115,10 +8161,12 @@
                 found.add('ramp');
               }
               if (/draw (?:a|two|three|four|x|\d+) cards?/.test(txt) || (/whenever .* draw a card/.test(txt) && !/whenever an? opponent draws/.test(txt))) found.add('draw');
-              if (/destroy target|exile target|return target .* to its owner's hand|deals \d+ damage to target/.test(txt)) found.add('removal');
-              const wipeLandTxt = txt.replace(/exile all cards from [^.;,]+(?:library|graveyard|hand)/g, ' ');
-              if (/\b(?:destroy|exile) (?:all|each) (?:other )?(?:[a-z-]+ ){0,2}(?:creatures?|nonland|artifacts?|enchantments?|permanents?)\b/.test(wipeLandTxt)) found.add('wipe');
-              if (/target .* gains? .*(?:hexproof|indestructible|protection)|target .* phases? out|regenerate target|can't be countered|counter target/.test(txt)) found.add('protect');
+              if (/destroy target|exile target|return target .* to its owner's hand|deals \d+ damage to (?:any target|(?:up to (?:one|two|three|\d+) )?target (?:creature|planeswalker|permanent|battle|artifact|enchantment))/.test(txt)) found.add('removal');
+              const wipeLandTxt = txt.replace(/exile all cards from [^.;,]+(?:library|hand)/g, ' ');
+              if (/\b(?:destroy|exile) (?:all|each) (?:other )?(?:[a-z-]+ ){0,2}(?:creatures?|nonland|artifacts?|enchantments?|permanents?)\b|\bexile all cards from (?:target|each|all)(?: player's| opponent's)? graveyards?\b/.test(wipeLandTxt)) found.add('wipe');
+              if (/return target [^.;\n]* from your graveyard to your hand|put target [^.;\n]* from your graveyard onto the battlefield/.test(txt)) found.add('recur');
+              if (/counter target (?:spell|noncreature|creature|instant|sorcery|activated|triggered)/.test(txt)) { found.add('protect'); found.add('removal'); }
+              if (/target .* gains? .*(?:hexproof|indestructible|protection)|target .* phases? out|regenerate target|can't be countered/.test(txt)) found.add('protect');
               if (/search your library for (?:a|an) (?:card|creature|artifact|enchantment|instant|sorcery|planeswalker|legendary)|\btransmute\b/.test(txt)) found.add('tutor');
               if (/you win the game|target creature gets \+x\/\+0 and gains trample/.test(txt)) found.add('finisher');
             }
@@ -8461,6 +8509,15 @@
         els.typeOpSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.val === ui.typeOp));
         els.typeButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.selectedTypes.has(b.dataset.type)));
         els.rarityButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.selectedRarities.has(b.dataset.rarity)));
+        if (els.roleButtons) {
+          const allRoles = getAllRoles();
+          const curIds = [...els.roleButtons.querySelectorAll('.chip-btn')].map((b) => b.dataset.role).join(',');
+          const nextIds = allRoles.map((r) => r.id).join(',');
+          if (curIds !== nextIds) {
+            els.roleButtons.innerHTML = allRoles.map((r) => `<button type="button" class="chip-btn" data-role="${esc(r.id)}" title="${esc(r.desc)}">${esc(r.label)}</button>`).join('');
+          }
+          els.roleButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.selectedRoles.has(b.dataset.role)));
+        }
         els.gcModeButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.gcFilterMode === b.dataset.gcmode));
         els.bracketFilterButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', ui.bracketPoolFilter === Number(b.dataset.bpool)));
         syncGroupSortPillsUI();
@@ -8468,35 +8525,76 @@
         updateFilterBadges();
       }
 
+      function previewList(arr, max = 3) {
+        if (!arr.length) return '';
+        if (arr.length <= max) return arr.join(', ');
+        return `${arr.slice(0, max).join(', ')}, +${arr.length - max}`;
+      }
+
       function updateFilterBadges() {
         const deck = activeDeck();
         const locked = deck.commanders.length > 0 && ui.cmdrIdLock && !ui.browseMode;
-        const cCount = ui.selectedColors.size;
+        const cArr = [...ui.selectedColors];
+        const cCount = cArr.length;
         els.colorBadge.hidden = !(cCount || locked);
         if (locked) {
           const idSet = getCommanderIdentitySet(deck);
-          els.colorBadge.textContent = idSet.size === 5 ? '🔒 WUBRG+C' : `🔒 ${[...idSet].join('')}+C`;
+          const lockLbl = idSet.size === 5 ? '🔒 WUBRG+C' : `🔒 ${[...idSet].join('')}+C`;
+          els.colorBadge.textContent = cCount ? `${lockLbl} · ${cArr.join(ui.colorOp === 'and' ? '+' : '/')}${ui.colorOnly ? '!' : ''}` : lockLbl;
         } else if (cCount) {
-          els.colorBadge.textContent = `${cCount} sel`;
+          els.colorBadge.textContent = `${ui.colorMode === 'id' ? 'ID ' : ''}${cArr.join(ui.colorOp === 'and' ? '+' : '/')}${ui.colorOnly ? ' Only' : ''}`;
         }
 
-        const pCount = ui.selectedProduces.size + (ui.producesAny ? 1 : 0);
+        const pArr = [...ui.selectedProduces];
+        const pCount = pArr.length + (ui.producesAny ? 1 : 0);
         els.producesBadge.hidden = !pCount;
-        els.producesBadge.textContent = (ui.producesAny && ui.selectedProduces.size === 0) ? 'Any' : `${pCount} sel`;
+        if (pCount) {
+          const pParts = [...pArr];
+          if (ui.producesAny) pParts.push('Any');
+          els.producesBadge.textContent = `${pParts.join(ui.producesOp === 'and' ? '+' : '/')}${ui.producesOnly ? ' Only' : ''}`;
+        }
 
-        const tCount = ui.selectedTypes.size + (els.subtypeInput.value.trim() ? 1 : 0);
+        const tArr = [...ui.selectedTypes];
+        const subVal = els.subtypeInput.value.trim();
+        const tCount = tArr.length + (subVal ? 1 : 0);
         els.typeBadge.hidden = !tCount;
-        els.typeBadge.textContent = `${tCount} sel`;
+        if (tCount) {
+          const tParts = [...tArr];
+          if (subVal) tParts.push(subVal);
+          els.typeBadge.textContent = previewList(tParts, 3);
+        }
 
-        els.setsBadge.hidden = !ui.selectedSets.size;
-        els.setsBadge.textContent = `${ui.selectedSets.size} sel`;
+        const sArr = [...ui.selectedSets].map((s) => s.toUpperCase());
+        els.setsBadge.hidden = !sArr.length;
+        if (sArr.length) els.setsBadge.textContent = previewList(sArr, 3);
 
-        els.rarityBadge.hidden = !ui.selectedRarities.size;
-        els.rarityBadge.textContent = `${ui.selectedRarities.size} sel`;
+        const rMap = { common: 'C', uncommon: 'U', rare: 'R', mythic: 'M' };
+        const rArr = [...ui.selectedRarities];
+        els.rarityBadge.hidden = !rArr.length;
+        if (rArr.length) {
+          els.rarityBadge.textContent = rArr.length <= 2
+            ? rArr.map((r) => r[0].toUpperCase() + r.slice(1)).join(', ')
+            : rArr.map((r) => rMap[r] || r[0].toUpperCase()).join(', ');
+        }
 
-        const sCount = [els.mvVal.value, els.powVal.value, els.touVal.value, els.usdVal.value].filter((v) => v !== '').length;
-        els.statsBadge.hidden = !sCount;
-        els.statsBadge.textContent = `${sCount} set`;
+        const roleArr = [...ui.selectedRoles];
+        if (els.roleBadge) {
+          els.roleBadge.hidden = !roleArr.length;
+          if (roleArr.length) {
+            const allR = getAllRoles();
+            const labels = roleArr.map((rid) => allR.find((r) => r.id === rid)?.label || rid);
+            els.roleBadge.textContent = previewList(labels, 3);
+          }
+        }
+
+        const opSym = (op) => (op === '<=' ? '≤' : op === '>=' ? '≥' : op);
+        const statParts = [];
+        if (els.mvVal.value !== '') statParts.push(els.mvVal.value === '7+' ? `MV${els.mvOp.value === '<' ? '<7' : '7+'}` : `MV${opSym(els.mvOp.value)}${els.mvVal.value}`);
+        if (els.powVal.value !== '') statParts.push(els.powVal.value === '7+' ? `P${els.powOp.value === '<' ? '<7' : '7+'}` : `P${opSym(els.powOp.value)}${els.powVal.value}`);
+        if (els.touVal.value !== '') statParts.push(els.touVal.value === '7+' ? `T${els.touOp.value === '<' ? '<7' : '7+'}` : `T${opSym(els.touOp.value)}${els.touVal.value}`);
+        if (els.usdVal.value !== '') statParts.push(`${opSym(els.usdOp.value)}$${els.usdVal.value}`);
+        els.statsBadge.hidden = !statParts.length;
+        if (statParts.length) els.statsBadge.textContent = statParts.join(' · ');
 
         const bPool = getEffectiveBracketPool();
         const gcLabels = [];
@@ -8511,9 +8609,10 @@
           ((cCount || locked) ? 1 : 0) +
           (pCount ? 1 : 0) +
           (tCount ? 1 : 0) +
-          (ui.selectedSets.size ? 1 : 0) +
-          (ui.selectedRarities.size ? 1 : 0) +
-          (sCount ? 1 : 0) +
+          (sArr.length ? 1 : 0) +
+          (rArr.length ? 1 : 0) +
+          (roleArr.length ? 1 : 0) +
+          (statParts.length ? 1 : 0) +
           (gcLabels.length ? 1 : 0);
 
         updateFilterBlindHandleUI(activeGroups);
@@ -8854,6 +8953,7 @@
           els.subtypeInput.value.trim() ||
           ui.selectedSets.size ||
           ui.selectedRarities.size ||
+          ui.selectedRoles.size ||
           ui.gcFilterMode ||
           getEffectiveBracketPool() > 0 ||
           els.mvVal.value !== '' ||
@@ -9030,6 +9130,7 @@
           getGameChangerInfo,
           isMLDCard,
           isCommanderEligible,
+          getCardRoles,
           loadMore
         });
         ui.searchResults = loadMore ? ui.searchResults.concat(res.data) : res.data;
@@ -9069,6 +9170,7 @@
         ui.typeOp = 'and';
         ui.selectedSets.clear();
         ui.selectedRarities.clear();
+        ui.selectedRoles.clear();
         ui.gcFilterMode = null;
         ui.bracketPoolFilter = 0;
         ui.searchGroup = 'mv';
@@ -9133,7 +9235,7 @@
           const rowsHtml = entries.map((entry) => {
             const card = entry.card;
             const i = entry.idx;
-            const thumb = getCardImage(card, 'art_crop', 0, true);
+            const thumb = getCardImage(card, 'art_crop', 0);
             const dQty = getDeckQty(card.name, deck);
             const sQty = getSbQty(card.name, deck);
             const unlim = isUnlimitedCard(card);
@@ -9854,6 +9956,10 @@
         const libRoleCounts = Object.fromEntries(allRoles.map((r) => [r.id, 0]));
 
         const curve = [0, 0, 0, 0, 0, 0, 0, 0];
+        const curveCards = [[], [], [], [], [], [], [], []];
+        const typeOrder = ['Land', 'Creature', 'Planeswalker', 'Instant', 'Sorcery', 'Enchantment', 'Battle', 'Artifact'];
+        const typeCounts = Object.fromEntries(typeOrder.map((t) => [t, 0]));
+        const typeCards = Object.fromEntries(typeOrder.map((t) => [t, []]));
         const nonLandMvs = [];
         const pips = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 };
         const sources = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 };
@@ -9914,6 +10020,16 @@
           const mdfcLand = !isLand && isMdfcLandCard(card);
           const roles = getCardRoles(card, deck);
 
+          // Primary card type bucket (matching deck grouping precedence)
+          let primaryType = 'Artifact';
+          for (const tKey of typeOrder) {
+            if (frontType.includes(tKey)) { primaryType = tKey; break; }
+          }
+          if (typeCounts[primaryType] !== undefined) {
+            typeCounts[primaryType] += qty;
+            typeCards[primaryType].push({ card, qty, cmc: typeof card.cmc === 'number' ? card.cmc : 0 });
+          }
+
           if (isLand) {
             lands += qty;
             if (inLibrary) libLands += qty;
@@ -9928,7 +10044,9 @@
             const cmc = typeof card.cmc === 'number' ? card.cmc : 0;
             mvSum += cmc * qty;
             for (let q = 0; q < qty; q++) nonLandMvs.push(cmc);
-            curve[Math.min(7, Math.floor(cmc))] += qty;
+            const cIdx = Math.min(7, Math.floor(cmc));
+            curve[cIdx] += qty;
+            curveCards[cIdx].push({ card, qty, cmc });
             const syms = (getManaCostText(card).match(/\{[^}]+\}/g) || []);
             syms.forEach((tok) => {
               const s = tok.slice(1, -1);
@@ -10069,6 +10187,9 @@
           libRoleCounts,
           karstenRec,
           curve,
+          curveCards,
+          typeCounts,
+          typeCards,
           pips,
           sources,
           fetchSources,
@@ -10836,12 +10957,25 @@
         return `${out}…`;
       }
 
+      const CARD_TYPE_CHART_META = [
+        { key: 'Creature', label: 'Creatures', color: '#22c55e' },
+        { key: 'Instant', label: 'Instants', color: '#3b82f6' },
+        { key: 'Sorcery', label: 'Sorceries', color: '#a855f7' },
+        { key: 'Artifact', label: 'Artifacts', color: '#94a3b8' },
+        { key: 'Enchantment', label: 'Enchantments', color: '#eab308' },
+        { key: 'Planeswalker', label: 'Planeswalkers', color: '#f97316' },
+        { key: 'Battle', label: 'Battles', color: '#ec4899' },
+        { key: 'Land', label: 'Lands', color: '#84cc16' }
+      ];
+
       const DECK_CARD_ROLE_COLORS = {
         ramp: '#22c55e',
         draw: '#3b82f6',
         removal: '#ef4444',
         wipe: '#f97316',
+        hate: '#94a3b8',
         protect: '#eab308',
+        recur: '#10b981',
         tutor: '#a855f7',
         combo: '#ec4899',
         finisher: '#f43f5e'
@@ -11084,14 +11218,16 @@
         getAllDeckCardObjects(deck).forEach((c) => deckCardMap.set(normCardKey(c.name), c));
         const lookupCard = (name) => (name ? deckCardMap.get(normCardKey(name)) || null : null);
 
-        // Featured art is locked to Commander(s) (single or split partner/background)
-        const featCards = deck.commanders.slice(0, 2);
+        // Showcase art: custom chosen card, or default to Commander(s) (single or split partner/background)
+        const customShowcase = lookupCard(prefs.showcaseCard);
+        const featCards = customShowcase ? [customShowcase] : deck.commanders.slice(0, 2);
         const featUrls = featCards.map((c) => safeCardImageUrl(getCardImage(c, 'art_crop', 0)));
-        const bgCardObj = lookupCard(prefs.bgCard);
+        const isWatermarkWash = prefs.bgCard === '__watermark__';
+        const bgCardObj = (!isWatermarkWash && prefs.bgCard) ? lookupCard(prefs.bgCard) : null;
         const bgUrl = bgCardObj ? safeCardImageUrl(getCardImage(bgCardObj, 'art_crop', 0)) : '';
 
-        // Featured Cards (up to 7) when used in either Bottom Left or Bottom Right panel
-        const hasFeaturedPanel = prefs.leftPanel === 'featured' || prefs.rightPanel === 'featured';
+        // Card Box (up to 7) when used in ANY panel (Middle, Bottom-Left, Bottom-Right)
+        const hasFeaturedPanel = prefs.leftPanel === 'featured' || prefs.rightPanel === 'featured' || prefs.cornerWidget === 'featured';
         const panelCards = hasFeaturedPanel
           ? (prefs.featuredCards || []).map(lookupCard).filter(Boolean).slice(0, 7)
           : [];
@@ -11112,11 +11248,11 @@
           if (sampled) pal = getDeckCardPalette(deck, prefs, sampled);
         }
 
-        const drawArtCover = (img, dx, dy, dw, dh) => {
+        const drawArtCover = (img, dx, dy, dw, dh, yBias = 0.5, xBias = 0.5) => {
           const scale = Math.max(dw / img.width, dh / img.height);
           const sw = img.width * scale;
           const sh = img.height * scale;
-          ctx.drawImage(img, dx + (dw - sw) / 2, dy + (dh - sh) / 2, sw, sh);
+          ctx.drawImage(img, dx + (dw - sw) * xBias, dy + (dh - sh) * yBias, sw, sh);
         };
 
         const W = 1200;
@@ -11147,15 +11283,31 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
-        // Optional Background Art Wash (Subtle / Bold / Vivid)
-        if (bgImg) {
+        // Optional Background Art Wash (Card Art OR Scaled Mana Symbol Watermark)
+        if (isWatermarkWash) {
+          const wmAlphaMap = { subtle: 0.08, bold: 0.16, vivid: 0.28 };
+          const lvl = prefs.bgIntensity in wmAlphaMap ? prefs.bgIntensity : 'bold';
+          const wmCount = Math.min(5, pipImgs.length);
+          const wmSize = wmCount === 1 ? 340 : (wmCount === 2 ? 250 : (wmCount === 3 ? 210 : (wmCount === 4 ? 170 : 148)));
+          const wmGap = wmCount <= 2 ? 32 : 18;
+          const totalWmW = wmCount * wmSize + Math.max(0, wmCount - 1) * wmGap;
+          const wmStartX = Math.round((W - totalWmW) / 2);
+          const wmY = Math.round((H - wmSize) / 2);
+          ctx.save();
+          ctx.globalAlpha = wmAlphaMap[lvl];
+          for (let i = 0; i < wmCount; i++) {
+            if (pipImgs[i]) ctx.drawImage(pipImgs[i], wmStartX + i * (wmSize + wmGap), wmY, wmSize, wmSize);
+          }
+          ctx.restore();
+        } else if (bgImg) {
           const alphaMap = { subtle: 0.16, bold: 0.34, vivid: 0.54 };
           const veilTopMap = { subtle: 0.48, bold: 0.36, vivid: 0.24 };
           const veilBotMap = { subtle: 0.78, bold: 0.66, vivid: 0.50 };
           const lvl = prefs.bgIntensity in alphaMap ? prefs.bgIntensity : 'bold';
           ctx.save();
           ctx.globalAlpha = alphaMap[lvl];
-          drawArtCover(bgImg, 0, 0, W, H);
+          // Center vertically with slight upward bias so focal art shows clearly across the header band
+          drawArtCover(bgImg, 0, 0, W, H, 0.28, 0.5);
           ctx.restore();
           const wash = ctx.createLinearGradient(0, 0, 0, H);
           wash.addColorStop(0, hexToRgba(pal.bg1, pal.light ? veilTopMap[lvl] + 0.14 : veilTopMap[lvl]));
@@ -11179,27 +11331,71 @@
           ctx.fillRect(0, 0, W, H);
         }
 
-        // Outer frame (multi-color diagonal gradient border for Deck Identity!)
-        drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 22);
-        if (Array.isArray(pal.bgStops) && pal.bgStops.length >= 2) {
-          const idColorsBorder = [...getCommanderIdentitySet(deck)];
-          const bGrad = ctx.createLinearGradient(24, 24, W - 24, H - 24);
-          const bCols = idColorsBorder.map((c) => hexToRgba(DECK_CARD_MTG_HEX[c] || '#94a3b8', c === 'B' ? 0.72 : 0.56));
-          addBandedStops(bGrad, bCols, 0.24);
-          ctx.strokeStyle = bGrad;
-        } else {
-          ctx.strokeStyle = pal.border;
-        }
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        // Reusable border drawer for Overall Frame & Commander Box
+        const drawStyledBorder = (style, bx, by, bw, bh, brRad) => {
+          if (style === 'none') return;
+          drawRoundedRect(ctx, bx, by, bw, bh, brRad);
+          if (style === 'identity' && Array.isArray(pal.bgStops) && pal.bgStops.length >= 2) {
+            const idCB = [...getCommanderIdentitySet(deck)];
+            const bGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            const bCols = idCB.map((c) => hexToRgba(DECK_CARD_MTG_HEX[c] || '#94a3b8', c === 'B' ? 0.78 : 0.68));
+            addBandedStops(bGrad, bCols, 0.24);
+            ctx.strokeStyle = bGrad;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else if (style === 'gold') {
+            const gGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            gGrad.addColorStop(0, '#f5d061');
+            gGrad.addColorStop(0.5, '#b45309');
+            gGrad.addColorStop(1, '#fde68a');
+            ctx.strokeStyle = gGrad;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else if (style === 'rainbow') {
+            const rGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            rGrad.addColorStop(0, '#f472b6');
+            rGrad.addColorStop(0.22, '#facc15');
+            rGrad.addColorStop(0.45, '#4ade80');
+            rGrad.addColorStop(0.68, '#38bdf8');
+            rGrad.addColorStop(0.88, '#c084fc');
+            rGrad.addColorStop(1, '#f472b6');
+            ctx.strokeStyle = rGrad;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else if (style === 'double') {
+            ctx.strokeStyle = hexToRgba(pal.accent, 0.68);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            drawRoundedRect(ctx, bx + 4, by + 4, bw - 8, bh - 8, Math.max(4, brRad - 4));
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = hexToRgba(pal.accent, 0.72);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        };
 
-        // Featured Art panel
+        // Outer frame border
+        drawStyledBorder(prefs.outerBorder || 'identity', 24, 24, W - 48, H - 48, 22);
+
+        // Polished Commander Art Box (elevated shadow, double-bevel accent frame, top-biased art crop, vignette & ribbon)
         const artX = 56;
         const artY = 56;
         const artW = 290;
         const artH = 244;
         const isPartnerSplit = featCards.length >= 2;
-        drawRoundedRect(ctx, artX, artY, artW, artH, 16);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRect(ctx, artX, artY, artW, artH, 18);
+        ctx.fillStyle = pal.bg2;
+        ctx.fill();
+        ctx.restore();
+
+        drawRoundedRect(ctx, artX, artY, artW, artH, 18);
         ctx.save();
         ctx.clip();
         if (isPartnerSplit && (featImgs[0] || featImgs[1])) {
@@ -11208,7 +11404,7 @@
           ctx.beginPath();
           ctx.rect(artX, artY, halfW, artH);
           ctx.clip();
-          if (featImgs[0]) drawArtCover(featImgs[0], artX, artY, halfW, artH);
+          if (featImgs[0]) drawArtCover(featImgs[0], artX, artY, halfW, artH, 0.22);
           else {
             ctx.fillStyle = pal.bg2;
             ctx.fillRect(artX, artY, halfW, artH);
@@ -11218,16 +11414,16 @@
           ctx.beginPath();
           ctx.rect(artX + halfW + 3, artY, artW - halfW - 3, artH);
           ctx.clip();
-          if (featImgs[1]) drawArtCover(featImgs[1], artX + halfW + 3, artY, artW - halfW - 3, artH);
+          if (featImgs[1]) drawArtCover(featImgs[1], artX + halfW + 3, artY, artW - halfW - 3, artH, 0.22);
           else {
             ctx.fillStyle = pal.bg3;
             ctx.fillRect(artX + halfW + 3, artY, artW - halfW - 3, artH);
           }
           ctx.restore();
-          ctx.fillStyle = pal.bg1;
+          ctx.fillStyle = hexToRgba(pal.accent, 0.72);
           ctx.fillRect(artX + halfW, artY, 3, artH);
         } else if (featImgs[0]) {
-          drawArtCover(featImgs[0], artX, artY, artW, artH);
+          drawArtCover(featImgs[0], artX, artY, artW, artH, 0.22);
         } else {
           const fallback = ctx.createLinearGradient(artX, artY, artX + artW, artY + artH);
           fallback.addColorStop(0, hexToRgba(pal.accent, 0.45));
@@ -11245,33 +11441,39 @@
           ctx.textAlign = 'left';
           ctx.textBaseline = 'alphabetic';
         }
+        // Subtle bottom vignette for depth
+        const artVig = ctx.createLinearGradient(artX, artY + artH - 48, artX, artY + artH);
+        artVig.addColorStop(0, 'rgba(0,0,0,0)');
+        artVig.addColorStop(1, 'rgba(0,0,0,0.42)');
+        ctx.fillStyle = artVig;
+        ctx.fillRect(artX, artY + artH - 48, artW, 48);
         ctx.restore();
-        drawRoundedRect(ctx, artX, artY, artW, artH, 16);
-        ctx.strokeStyle = pal.panelBorder;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
 
-        // Top-right Header: clean 3-tier hierarchy (no mish-mash of floating text!)
+        // Commander Box Border (configurable!)
+        drawStyledBorder(prefs.cmdrBorder || 'double', artX, artY, artW, artH, 18);
+
+        // Top-right Header: Centered hierarchy (Title + pips -> CMDR: name -> Bracket / Price pills)
         const tx = artX + artW + 34;
         const maxTw = W - 56 - tx;
+        const headerCx = tx + maxTw / 2;
 
-        // Tier 1: Deck Name + Scryfall mana symbol(s) anchored right next to the name
-        const pipSize = 28;
-        const pipGap = 6;
+        // Tier 1: Left-aligned Deck Name + Scryfall mana symbol(s)
+        const pipSize = 27;
+        const pipGap = 5;
         const pipsTotalW = pipList.length * (pipSize + pipGap) - pipGap;
         ctx.fillStyle = pal.text;
-        ctx.font = '800 46px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.font = '800 44px system-ui, -apple-system, Segoe UI, sans-serif';
         const maxNameW = Math.max(120, maxTw - pipsTotalW - 14);
         const fittedName = fitCanvasText(ctx, deck.name || 'Untitled Deck', maxNameW);
-        const titleY = 104;
+        const nameW = ctx.measureText(fittedName).width;
+        const titleY = 102;
         ctx.fillText(fittedName, tx, titleY);
 
-        const nameW = ctx.measureText(fittedName).width;
-        let px = tx + nameW + 14;
+        let px = tx + nameW + 12;
         const pipFallbackBg = { W: '#f8fafc', U: '#38bdf8', B: '#475569', R: '#ef4444', G: '#22c55e', C: '#94a3b8' };
         const pipFallbackFg = { W: '#0f172a', U: '#0f172a', B: '#f8fafc', R: '#ffffff', G: '#052e16', C: '#0f172a' };
         pipList.forEach((c, idx) => {
-          const py = titleY - 28;
+          const py = titleY - 27;
           const img = pipImgs[idx];
           if (img) {
             ctx.drawImage(img, px, py, pipSize, pipSize);
@@ -11291,36 +11493,40 @@
           px += pipSize + pipGap;
         });
 
-        // Tier 2: Commander name
+        // Tier 2: Left-aligned ★ Commander - <Commander Name>
+        const cmdrPrefix = deck.commanders.length > 1 ? '★ Commanders - ' : '★ Commander - ';
         ctx.fillStyle = pal.textSub;
-        ctx.font = '600 22px system-ui, -apple-system, Segoe UI, sans-serif';
-        ctx.fillText(fitCanvasText(ctx, cmdrNames, maxTw), tx, 138);
+        ctx.font = '650 20.5px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.fillText(fitCanvasText(ctx, `${cmdrPrefix}${cmdrNames}`, maxTw), tx, 134);
 
-        // Tier 3: Compact inline badge row (Archetype + Bracket + optional WIP / Est. Price)
+        // Tier 3: Centered badge row (Archetype + Bracket X / Y Game Changers + optional WIP + Est. Price: $Z)
         const badges = [];
         if (prefs.tagline) {
           badges.push({ text: prefs.tagline.toUpperCase(), accent: true });
         }
-        badges.push({ text: `B${br.effectiveBracket}${br.gcCards.length ? ` · ${br.gcCards.length} GC` : ''}`, accent: false });
+        const gcLen = br.gcCards.length;
+        const gcWord = gcLen === 1 ? 'Game Changer' : 'Game Changers';
+        badges.push({ text: `Bracket ${br.effectiveBracket} / ${gcLen} ${gcWord}`, accent: false });
         if (total !== 100) {
-          badges.push({ text: `${total} / 100 WIP`, accent: false });
+          badges.push({ text: `${total} / 100`, accent: false });
         }
         if (showUsd) {
           const pm = getPriceProviderMeta();
-          badges.push({ text: `EST. ${formatMoney(st.totalUsd, 0, pm)}`, accent: false });
+          badges.push({ text: `Est. Price: ${formatMoney(st.totalUsd, 0, pm)}`, accent: false });
         }
 
-        const badgeY = 156;
-        const badgeH = 34;
+        const badgeY = 152;
+        const badgeH = 33;
+        ctx.font = '700 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
+        const badgeItems = badges.map((b) => {
+          const label = fitCanvasText(ctx, b.text, b.accent ? 190 : 260);
+          return { ...b, label, bw: Math.ceil(ctx.measureText(label).width) + 24 };
+        });
         let bx = tx;
-        ctx.font = '700 14.5px system-ui, -apple-system, Segoe UI, sans-serif';
-        const maxArchetypeW = 220;
-        badges.forEach((b) => {
-          const label = fitCanvasText(ctx, b.text, b.accent ? maxArchetypeW : 170);
-          const bw = Math.ceil(ctx.measureText(label).width) + 26;
-          if (bx + bw > W - 56) return;
-          drawRoundedRect(ctx, bx, badgeY, bw, badgeH, 17);
-          if (b.accent) {
+        badgeItems.forEach((it) => {
+          if (bx + it.bw > W - 56) return;
+          drawRoundedRect(ctx, bx, badgeY, it.bw, badgeH, 16);
+          if (it.accent) {
             ctx.fillStyle = hexToRgba(pal.accent, pal.light ? 0.16 : 0.22);
             ctx.fill();
             ctx.strokeStyle = hexToRgba(pal.accent, 0.55);
@@ -11336,28 +11542,29 @@
             ctx.fillStyle = pal.text;
           }
           ctx.textBaseline = 'middle';
-          ctx.fillText(label, bx + 11, badgeY + badgeH / 2 + 0.5);
+          ctx.fillText(it.label, bx + 12, badgeY + badgeH / 2 + 0.5);
           ctx.textBaseline = 'alphabetic';
-          bx += bw + 8;
+          bx += it.bw + 8;
         });
 
-        // Tier 4: Optional Deck Summary (snug to text) + Optional Top-Right Extra Widget
+        // Tier 4: Optional Deck Summary + Middle Panel (small next to summary, OR scaled & centered when no summary!)
         const sumY = badgeY + badgeH + 16;
-        const maxBandH = Math.max(54, (artY + artH) - sumY);
+        const maxBandH = Math.max(66, (artY + artH) - sumY);
+        const showSum = Boolean(prefs.showSummary && prefs.summary);
         const cornerMode = prefs.cornerWidget || 'none';
-        const widgetReservedW = cornerMode === 'none' ? 0 : (cornerMode === 'watermark' ? 120 : 256);
-        const sumAvailW = prefs.summary
-          ? Math.max(220, maxTw - (widgetReservedW > 0 ? widgetReservedW + 16 : 0))
-          : 0;
 
-        if (prefs.summary) {
-          ctx.font = '500 18px system-ui, -apple-system, Segoe UI, sans-serif';
-          const padX = 20;
-          const padY = 13;
-          const lineH = 25;
+        let _sumRightEdge = tx;
+        if (showSum) {
+          const widgetReservedW = cornerMode === 'none' ? 0 : 248;
+          const sumAvailW = Math.max(220, maxTw - (widgetReservedW > 0 ? widgetReservedW + 14 : 0));
+          ctx.font = '500 17px system-ui, -apple-system, Segoe UI, sans-serif';
+          const padX = 18;
+          const padY = 12;
+          const lineH = 23;
           const sLines = wrapCanvasLines(ctx, prefs.summary, sumAvailW - (padX + 18), 3);
           const maxLineW = sLines.reduce((mx, ln) => Math.max(mx, ctx.measureText(ln).width), 0);
-          const sumW = Math.min(sumAvailW, Math.max(140, Math.ceil(maxLineW) + padX + 18));
+          const sumW = Math.min(sumAvailW, Math.max(150, Math.ceil(maxLineW) + padX + 18));
+          _sumRightEdge = tx + sumW;
           const sumH = Math.min(maxBandH, Math.max(46, sLines.length * lineH + padY * 2 - 4));
           drawRoundedRect(ctx, tx, sumY, sumW, sumH, 12);
           ctx.fillStyle = pal.pillBg;
@@ -11366,120 +11573,146 @@
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Left accent bar
           drawRoundedRect(ctx, tx + 1, sumY + 10, 4, sumH - 20, 2);
           ctx.fillStyle = pal.accent;
           ctx.fill();
 
           ctx.fillStyle = pal.textSub;
-          const textStartY = sumY + Math.round((sumH - (sLines.length - 1) * lineH) / 2) + 6;
-          sLines.forEach((ln, i) => ctx.fillText(ln, tx + 18, textStartY + i * lineH));
+          const textStartY = sumY + Math.round((sumH - (sLines.length - 1) * lineH) / 2) + 5;
+          sLines.forEach((ln, i) => ctx.fillText(ln, tx + 17, textStartY + i * lineH));
         }
 
-        if (cornerMode !== 'none') {
-          const rightEdge = W - 56;
-          if (cornerMode === 'watermark') {
-            const wmCount = Math.min(3, pipImgs.length);
-            const wmSize = wmCount === 1 ? 74 : (wmCount === 2 ? 56 : 42);
-            const wmGap = 8;
-            const totalWmW = wmCount * wmSize + Math.max(0, wmCount - 1) * wmGap;
-            const wmStartX = rightEdge - totalWmW - 4;
-            const wmY = sumY + Math.round((maxBandH - wmSize) / 2);
-            ctx.save();
-            ctx.globalAlpha = pal.light ? 0.14 : 0.18;
-            for (let i = 0; i < wmCount; i++) {
-              if (pipImgs[i]) ctx.drawImage(pipImgs[i], wmStartX + i * (wmSize + wmGap), wmY, wmSize, wmSize);
-            }
-            ctx.restore();
-          } else {
-            const wBoxW = 248;
-            const wBoxH = Math.min(maxBandH, 76);
-            const wBoxX = rightEdge - wBoxW;
-            const wBoxY = sumY;
-            drawRoundedRect(ctx, wBoxX, wBoxY, wBoxW, wBoxH, 12);
-            ctx.fillStyle = pal.pillBg;
-            ctx.fill();
-            ctx.strokeStyle = pal.panelBorder;
-            ctx.lineWidth = 1;
-            ctx.stroke();
+        const drawMiniCardBox = (bx0, by0, bw0, bh0) => {
+          drawRoundedRect(ctx, bx0, by0, bw0, bh0, 12);
+          ctx.fillStyle = pal.pillBg;
+          ctx.fill();
+          ctx.strokeStyle = pal.panelBorder;
+          ctx.lineWidth = 1;
+          ctx.stroke();
 
-            const drawLabel = (lbl) => {
+          if (cornerMode === 'types') {
+            // Small Card Types: ONLY top NONLAND type centered, with "(Type)" underneath!
+            const tEntries = CARD_TYPE_CHART_META
+              .map((m) => ({ ...m, count: st.typeCounts?.[m.key] || 0 }))
+              .filter((m) => m.count > 0)
+              .sort((a, b) => (a.key === 'Land' ? 1 : 0) - (b.key === 'Land' ? 1 : 0) || b.count - a.count);
+            const top = tEntries[0];
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (top) {
+              ctx.fillStyle = top.color;
+              ctx.font = '800 20px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText(fitCanvasText(ctx, `${top.label} (${top.count})`, bw0 - 20), bx0 + bw0 / 2, by0 + bh0 / 2 - 9);
               ctx.fillStyle = pal.muted;
-              ctx.font = '700 10.5px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(lbl, wBoxX + 14, wBoxY + 21);
-            };
-
-            if (cornerMode === 'pips') {
-              drawLabel('COLOR PIPS');
-              const pCols = ['W', 'U', 'B', 'R', 'G', 'C'].filter((c) => (st.pips?.[c] || 0) > 0);
-              const totalP = pCols.reduce((s, c) => s + (st.pips[c] || 0), 0);
-              const barX = wBoxX + 14;
-              const barY = wBoxY + 31;
-              const barW = wBoxW - 28;
-              const barH = 14;
-              if (totalP > 0) {
-                ctx.save();
-                drawRoundedRect(ctx, barX, barY, barW, barH, 7);
-                ctx.clip();
-                let cx = barX;
-                pCols.forEach((c, idx) => {
-                  const segW = idx === pCols.length - 1 ? (barX + barW - cx) : Math.max(4, Math.round((st.pips[c] / totalP) * barW));
-                  ctx.fillStyle = DECK_CARD_MTG_HEX[c] || '#94a3b8';
-                  ctx.fillRect(cx, barY, segW, barH);
-                  cx += segW;
-                });
-                ctx.restore();
-                ctx.font = '650 11px system-ui, -apple-system, Segoe UI, sans-serif';
-                ctx.fillStyle = pal.textSub;
-                const legend = pCols.map((c) => `${c} ${Math.round((st.pips[c] / totalP) * 100)}%`).join(' · ');
-                ctx.fillText(fitCanvasText(ctx, legend, barW), barX, barY + 31);
-              } else {
-                ctx.fillStyle = pal.textSub;
-                ctx.font = '600 13px system-ui, -apple-system, Segoe UI, sans-serif';
-                ctx.fillText('No colored pips', barX, barY + 18);
-              }
-            } else if (cornerMode === 'audit') {
-              drawLabel('BRACKET & COMBO AUDIT');
-              const comboCount = Array.isArray(br.activeTwoCardCombos) ? br.activeTwoCardCombos.length : 0;
-              const gcCount = Array.isArray(br.gcCards) ? br.gcCards.length : 0;
-              const mldCount = Array.isArray(br.mldCards) ? br.mldCards.length : 0;
-              ctx.fillStyle = pal.text;
-              ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(fitCanvasText(ctx, `${gcCount} GC · ${mldCount} MLD`, wBoxW - 28), wBoxX + 14, wBoxY + 44);
-              ctx.fillStyle = comboCount > 0 ? pal.accentText : pal.textSub;
-              ctx.font = '600 12.5px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(comboCount > 0 ? `${comboCount} active 2-card combo${comboCount === 1 ? '' : 's'}` : '0 active 2-card combos', wBoxX + 14, wBoxY + 63);
-            } else if (cornerMode === 'wincon') {
-              drawLabel('WINCON / FINISHER');
-              let winName = '';
-              let winSub = 'Top tagged closer';
-              const finisherEntry = deck.main.find((e) => getCardRoles(e.card, deck).includes('finisher'));
-              const comboEntry = !finisherEntry ? deck.main.find((e) => getCardRoles(e.card, deck).includes('combo')) : null;
-              if (finisherEntry) {
-                winName = finisherEntry.name;
-              } else if (comboEntry) {
-                winName = comboEntry.name;
-                winSub = 'Combo centerpiece';
-              } else if (deck.commanders[0]) {
-                winName = deck.commanders[0].name;
-                winSub = 'Commander damage / engine';
-              }
-              ctx.fillStyle = pal.text;
-              ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(fitCanvasText(ctx, winName || 'Add a Finisher', wBoxW - 28), wBoxX + 14, wBoxY + 44);
-              ctx.fillStyle = pal.textSub;
-              ctx.font = '600 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(winSub, wBoxX + 14, wBoxY + 63);
-            } else if (cornerMode === 'meta') {
-              drawLabel('DECK STAMP');
-              const dateStr = new Date().toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
-              ctx.fillStyle = pal.text;
-              ctx.font = '700 15px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(fitCanvasText(ctx, prefs.author ? `Brewed by ${prefs.author}` : 'EDH Lite Deck', wBoxW - 28), wBoxX + 14, wBoxY + 44);
-              ctx.fillStyle = pal.textSub;
-              ctx.font = '600 12px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText(`${total} cards · ${dateStr}`, wBoxX + 14, wBoxY + 63);
+              ctx.font = '650 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText('Highest Density', bx0 + bw0 / 2, by0 + bh0 / 2 + 15);
+            } else {
+              ctx.fillStyle = pal.muted;
+              ctx.font = '600 13px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText('No cards', bx0 + bw0 / 2, by0 + bh0 / 2);
             }
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+          } else if (cornerMode === 'curve') {
+            ctx.fillStyle = pal.muted;
+            ctx.font = '700 10.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('MANA CURVE', bx0 + 14, by0 + 19);
+            const maxC = Math.max(1, ...st.curve);
+            const bxS = bx0 + 14;
+            const bwBar = Math.floor((bw0 - 28 - 7 * 4) / 8);
+            const baseY = by0 + bh0 - 11;
+            const maxH = Math.max(16, bh0 - 38);
+            st.curve.forEach((cnt, i) => {
+              const bh = Math.max(3, Math.round((cnt / maxC) * maxH));
+              drawRoundedRect(ctx, bxS + i * (bwBar + 4), baseY - bh, bwBar, bh, 3);
+              ctx.fillStyle = pal.accent;
+              ctx.fill();
+            });
+          } else if (cornerMode === 'roles') {
+            ctx.fillStyle = pal.muted;
+            ctx.font = '700 10.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('TOP ROLES', bx0 + 14, by0 + 19);
+            const topR = getAllRoles()
+              .map((r) => ({ id: r.id, label: r.label, count: st.roleCounts[r.id] || 0 }))
+              .filter((r) => r.count > 0)
+              .sort((a, b) => b.count - a.count)
+              .slice(0, showSum ? 3 : 5);
+            ctx.font = '650 12px system-ui, -apple-system, Segoe UI, sans-serif';
+            if (!topR.length) {
+              ctx.fillStyle = pal.muted;
+              ctx.fillText('No role tags', bx0 + 14, by0 + bh0 / 2 + 6);
+            } else {
+              const line = topR.map((r) => `${r.label} ${r.count}`).join(' · ');
+              ctx.fillStyle = pal.text;
+              ctx.fillText(fitCanvasText(ctx, line, bw0 - 28), bx0 + 14, by0 + bh0 / 2 + 8);
+            }
+          } else if (cornerMode === 'featured') {
+            const count = panelCards.length;
+            const titleTxt = prefs.featuredTitle || 'Featured Cards';
+            ctx.fillStyle = pal.muted;
+            ctx.font = '700 10.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(titleTxt.toUpperCase(), bx0 + bw0 / 2, by0 + 17);
+            ctx.textAlign = 'left';
+            if (count > 0) {
+              const ch = Math.max(36, bh0 - 28);
+              const cw = Math.round(ch * (63 / 88));
+              const gap = count <= 4 ? 6 : Math.max(2, Math.floor((bw0 - 24 - count * cw) / Math.max(1, count - 1)));
+              const rowW = count * cw + Math.max(0, count - 1) * gap;
+              const startX = bx0 + Math.round((bw0 - rowW) / 2);
+              const sy = by0 + 23;
+              panelCards.forEach((c, idx) => {
+                const cx = startX + idx * (cw + gap);
+                drawRoundedRect(ctx, cx, sy, cw, ch, 4);
+                ctx.save();
+                ctx.clip();
+                if (panelImgs[idx]) drawArtCover(panelImgs[idx], cx, sy, cw, ch);
+                else { ctx.fillStyle = pal.bg2; ctx.fillRect(cx, sy, cw, ch); }
+                ctx.restore();
+                drawRoundedRect(ctx, cx, sy, cw, ch, 4);
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              });
+            }
+          }
+        };
+
+        if (cornerMode !== 'none') {
+          if (showSum) {
+            const availLeft = _sumRightEdge + 16;
+            const availW = Math.max(120, (W - 56) - availLeft);
+            const wBoxH = cornerMode === 'featured' ? Math.min(maxBandH, 98) : Math.min(maxBandH, 82);
+            let wBoxW = Math.min(availW, 248);
+            if (cornerMode === 'featured') {
+              const cnt = Math.max(0, panelCards.length);
+              const ch = Math.max(48, wBoxH - 28);
+              const cw = Math.round(ch * (63 / 88));
+              const gap = cnt <= 4 ? 7 : 4;
+              const minTitleW = Math.ceil((prefs.featuredTitle || 'Featured Cards').length * 7.6) + 36;
+              wBoxW = cnt > 0
+                ? Math.min(availW, Math.max(minTitleW, cnt * cw + Math.max(0, cnt - 1) * gap + 32))
+                : Math.min(availW, minTitleW);
+            }
+            const centerX = availLeft + Math.round((availW - wBoxW) / 2);
+            drawMiniCardBox(centerX, sumY, wBoxW, wBoxH);
+          } else {
+            // No deck summary -> scale middle panel snugly to its content and center under Bracket / Price pills!
+            const wBoxH = Math.min(maxBandH, 96);
+            let wBoxW = Math.min(maxTw, 420);
+            if (cornerMode === 'featured') {
+              const cnt = Math.max(0, panelCards.length);
+              const ch = Math.max(36, wBoxH - 28);
+              const cw = Math.round(ch * (63 / 88));
+              const gap = cnt <= 4 ? 8 : 5;
+              const minTitleW = Math.ceil((prefs.featuredTitle || 'Featured Cards').length * 7.8) + 40;
+              wBoxW = cnt > 0
+                ? Math.min(maxTw, Math.max(minTitleW, cnt * cw + Math.max(0, cnt - 1) * gap + 36))
+                : minTitleW;
+            } else if (cornerMode === 'types') {
+              wBoxW = Math.min(maxTw, 280);
+            }
+            drawMiniCardBox(Math.round(headerCx - wBoxW / 2), sumY, wBoxW, wBoxH);
           }
         }
 
@@ -11492,13 +11725,169 @@
         const rightPanelX = leftPanelX + panelW + panelGap;
 
         const drawBottomPanel = (mode, px, py, pw, ph) => {
+          if (mode === 'none') return;
           drawRoundedRect(ctx, px, py, pw, ph, 16);
           ctx.fillStyle = pal.panelBg;
           ctx.fill();
           ctx.strokeStyle = pal.panelBorder;
           ctx.stroke();
 
-          if (mode === 'curve') {
+          if (mode === 'types') {
+            ctx.fillStyle = pal.text;
+            ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('CARD TYPES', px + 22, py + 30);
+            ctx.fillStyle = pal.muted;
+            ctx.font = '600 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${total} cards`, px + pw - 22, py + 30);
+            ctx.textAlign = 'left';
+
+            const entries = CARD_TYPE_CHART_META
+              .map((m) => ({ ...m, count: st.typeCounts?.[m.key] || 0 }))
+              .filter((m) => m.count > 0);
+            if (!entries.length) {
+              ctx.fillStyle = pal.muted;
+              ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText('No cards in deck yet.', px + 22, py + 76);
+            } else {
+              const tTotal = entries.reduce((s, e) => s + e.count, 0);
+              const cx = px + 96;
+              const cy = py + 124;
+              const outerR = 64;
+              const innerR = 32;
+              let ang = -Math.PI / 2;
+              entries.forEach((m) => {
+                const slice = (m.count / tTotal) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, outerR, ang, ang + slice);
+                ctx.closePath();
+                ctx.fillStyle = m.color;
+                ctx.fill();
+                ctx.strokeStyle = pal.bg1;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ang += slice;
+              });
+              ctx.beginPath();
+              ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+              ctx.fillStyle = pal.bg1;
+              ctx.fill();
+              ctx.fillStyle = pal.text;
+              ctx.font = '800 18px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(tTotal), cx, cy);
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'alphabetic';
+
+              const lx = px + 184;
+              const sorted = [...entries].sort((a, b) => (a.key === 'Land' ? 1 : 0) - (b.key === 'Land' ? 1 : 0) || b.count - a.count);
+              sorted.forEach((m, idx) => {
+                const ly = py + 62 + idx * 20;
+                if (ly > py + ph - 14) return;
+                ctx.fillStyle = m.color;
+                drawRoundedRect(ctx, lx, ly - 9, 10, 10, 3);
+                ctx.fill();
+                ctx.fillStyle = pal.textSub;
+                ctx.font = '600 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.fillText(fitCanvasText(ctx, m.label, 140), lx + 17, ly);
+                ctx.fillStyle = pal.text;
+                ctx.font = '700 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${m.count} (${Math.round((m.count / tTotal) * 100)}%)`, px + pw - 22, ly);
+                ctx.textAlign = 'left';
+              });
+            }
+          } else if (mode === 'pips') {
+            ctx.fillStyle = pal.text;
+            ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('COLOR PIPS VS. SOURCES', px + 22, py + 30);
+            const pCols = ['W', 'U', 'B', 'R', 'G', 'C'].filter((c) => (st.pips?.[c] || 0) > 0 || (st.sources?.[c] || 0) > 0);
+            if (!pCols.length) {
+              ctx.fillStyle = pal.muted;
+              ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText('No colored pips yet.', px + 22, py + 76);
+            } else {
+              const totalP = Math.max(1, pCols.reduce((s, c) => s + (st.pips?.[c] || 0), 0));
+              const maxS = Math.max(1, ...pCols.map((c) => st.sources?.[c] || 0));
+              pCols.forEach((c, idx) => {
+                const ry = py + 58 + idx * 25;
+                if (ry > py + ph - 16) return;
+                const pPct = Math.round(((st.pips?.[c] || 0) / totalP) * 100);
+                const sCnt = st.sources?.[c] || 0;
+                ctx.fillStyle = DECK_CARD_MTG_HEX[c] || '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(px + 28, ry + 6, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = pal.textSub;
+                ctx.font = '700 13.5px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.fillText(c, px + 42, ry + 11);
+                const trX = px + 68;
+                const trW = pw - 190;
+                drawRoundedRect(ctx, trX, ry + 2, trW, 9, 4);
+                ctx.fillStyle = pal.barTrack;
+                ctx.fill();
+                drawRoundedRect(ctx, trX, ry + 2, Math.max(6, Math.round((sCnt / maxS) * trW)), 9, 4);
+                ctx.fillStyle = DECK_CARD_MTG_HEX[c] || '#94a3b8';
+                ctx.fill();
+                ctx.fillStyle = pal.text;
+                ctx.font = '700 13px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${st.pips?.[c] || 0}p (${pPct}%) · ${sCnt}s`, px + pw - 22, ry + 11);
+                ctx.textAlign = 'left';
+              });
+            }
+          } else if (mode === 'audit') {
+            ctx.fillStyle = pal.text;
+            ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('BRACKET & COMBO AUDIT', px + 22, py + 30);
+            const comboCount = Array.isArray(br.activeTwoCardCombos) ? br.activeTwoCardCombos.length : 0;
+            const gcCount = Array.isArray(br.gcCards) ? br.gcCards.length : 0;
+            const mldCount = Array.isArray(br.mldCards) ? br.mldCards.length : 0;
+            const rows = [
+              ['Effective Bracket', `B${br.effectiveBracket}`],
+              ['Game Changers', `${gcCount}`],
+              ['Active 2-Card Combos', `${comboCount}`],
+              ['Mass Land Denial', `${mldCount}`]
+            ];
+            rows.forEach(([k, v], i) => {
+              const ry = py + 72 + i * 33;
+              ctx.fillStyle = pal.textSub;
+              ctx.font = '600 15px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText(k, px + 22, ry);
+              ctx.fillStyle = pal.text;
+              ctx.font = '800 16px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.textAlign = 'right';
+              ctx.fillText(v, px + pw - 22, ry);
+              ctx.textAlign = 'left';
+            });
+          } else if (mode === 'wincon') {
+            ctx.fillStyle = pal.text;
+            ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
+            ctx.fillText('WINCONS & FINISHERS', px + 22, py + 30);
+            const wins = deck.main
+              .filter((e) => {
+                const r = getCardRoles(e.card, deck);
+                return r.includes('finisher') || r.includes('combo');
+              })
+              .slice(0, 5);
+            if (!wins.length) {
+              ctx.fillStyle = pal.muted;
+              ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
+              ctx.fillText('Tag cards as Finish or Combo to list here.', px + 22, py + 76);
+            } else {
+              wins.forEach((e, i) => {
+                const ry = py + 66 + i * 28;
+                ctx.fillStyle = pal.accent;
+                ctx.font = '700 14px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.fillText('★', px + 22, ry);
+                ctx.fillStyle = pal.text;
+                ctx.font = '650 15px system-ui, -apple-system, Segoe UI, sans-serif';
+                ctx.fillText(fitCanvasText(ctx, e.name, pw - 62), px + 40, ry);
+              });
+            }
+          } else if (mode === 'curve') {
             ctx.fillStyle = pal.text;
             ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
             ctx.fillText('MANA CURVE (NONLAND)', px + 22, py + 30);
@@ -11541,21 +11930,21 @@
           } else if (mode === 'featured') {
             ctx.fillStyle = pal.text;
             ctx.font = '700 15.5px system-ui, -apple-system, Segoe UI, sans-serif';
-            ctx.fillText('FEATURED CARDS', px + 20, py + 30);
+            ctx.fillText((prefs.featuredTitle || 'Featured Cards').toUpperCase(), px + 20, py + 30);
             if (!panelCards.length) {
               ctx.fillStyle = pal.muted;
               ctx.font = '500 15px system-ui, -apple-system, Segoe UI, sans-serif';
-              ctx.fillText('Add up to 7 featured cards below.', px + 20, py + 76);
+              ctx.fillText('Add 1–7 cards in the Card Box settings below.', px + 20, py + 76);
             } else if (panelCards.length <= 3) {
               const count = panelCards.length;
-              const gap = 14;
-              const maxCardH = 148;
-              const maxCardW = Math.min(130, Math.floor((pw - 40 - gap * (count - 1)) / count));
+              const gap = count === 1 ? 0 : 14;
+              const maxCardH = count === 1 ? 156 : 148;
+              const maxCardW = Math.min(count === 1 ? 120 : 130, Math.floor((pw - 40 - gap * (count - 1)) / count));
               const cw = Math.min(maxCardW, Math.round(maxCardH * (63 / 88)));
               const ch = Math.round(cw * (88 / 63));
               const totalRowW = count * cw + (count - 1) * gap;
               const startX = px + Math.round((pw - totalRowW) / 2);
-              const startY = py + 46;
+              const startY = py + (count === 1 ? 40 : 46);
               panelCards.forEach((c, idx) => {
                 const cx = startX + idx * (cw + gap);
                 drawRoundedRect(ctx, cx, startY, cw, ch, 8);
@@ -11586,13 +11975,13 @@
               });
             } else {
               const count = panelCards.length;
-              const cw = 98;
-              const ch = 136;
+              const ch = count <= 4 ? 142 : (count <= 5 ? 136 : 130);
+              const cw = Math.round(ch * (63 / 88));
               const availW = pw - 36;
               const step = count > 1 ? Math.min(cw + 8, Math.floor((availW - cw) / (count - 1))) : 0;
               const totalRowW = cw + step * (count - 1);
               const startX = px + Math.round((pw - totalRowW) / 2);
-              const startY = py + 54;
+              const startY = py + 52;
               panelCards.forEach((c, idx) => {
                 const cx = startX + idx * step;
                 const cy = startY + Math.abs(idx - (count - 1) / 2) * 3;
@@ -11711,13 +12100,18 @@
         };
 
         const themeSel = $('dcThemeSel'); if (themeSel) themeSel.value = prefs.theme;
+        const outerBorderSel = $('dcOuterBorderSel'); if (outerBorderSel) outerBorderSel.value = prefs.outerBorder || 'identity';
+        const cmdrBorderSel = $('dcCmdrBorderSel'); if (cmdrBorderSel) cmdrBorderSel.value = prefs.cmdrBorder || 'double';
         const leftPanelSel = $('dcLeftPanelSel'); if (leftPanelSel) leftPanelSel.value = prefs.leftPanel || 'curve';
         const rightPanelSel = $('dcRightPanelSel'); if (rightPanelSel) rightPanelSel.value = prefs.rightPanel || 'roles';
         const deckNameInp = $('dcDeckNameInp'); if (deckNameInp && document.activeElement !== deckNameInp) deckNameInp.value = deck.name || '';
         const archInp = $('dcArchetypeInp'); if (archInp && document.activeElement !== archInp) archInp.value = prefs.tagline;
+        const showSumChk = $('dcShowSummaryChk'); if (showSumChk) showSumChk.checked = prefs.showSummary !== false;
+        const sumWrap = $('dcSummaryWrap'); if (sumWrap) sumWrap.hidden = prefs.showSummary === false;
         const summaryInp = $('dcSummaryInp'); if (summaryInp && document.activeElement !== summaryInp) summaryInp.value = prefs.summary;
         const authorInp = $('dcAuthorInp'); if (authorInp && document.activeElement !== authorInp) authorInp.value = prefs.author;
         const cornerSel = $('dcCornerWidgetSel'); if (cornerSel) cornerSel.value = prefs.cornerWidget || 'none';
+        const ftSel = $('dcFeaturedTitleSel'); if (ftSel) ftSel.value = prefs.featuredTitle || 'Featured Cards';
         const showPriceChk = $('dcShowPriceChk'); if (showPriceChk) showPriceChk.checked = prefs.showPrice;
         const accentInp = $('dcAccentInp');
         if (accentInp && document.activeElement !== accentInp) {
@@ -11726,13 +12120,19 @@
         }
         const bgIntSel = $('dcBgIntensitySel'); if (bgIntSel) bgIntSel.value = prefs.bgIntensity;
 
-        fillOptions($('dcBgSel'), 'None', prefs.bgCard);
+        fillOptions($('dcShowcaseCardSel'), 'Commander (Default)', prefs.showcaseCard);
+        const bgSel = $('dcBgSel');
+        if (bgSel) {
+          bgSel.innerHTML = `<option value="">None</option><option value="__watermark__">Mana Symbol Watermark</option>` +
+            cards.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+          bgSel.value = prefs.bgCard || '';
+        }
         const fcList = $('dcFeaturedList');
         if (fcList) {
           fcList.innerHTML = cards.map((c) => `<option value="${esc(c.name)}"></option>`).join('');
         }
 
-        const fcWrap = $('dcFeaturedControls'); if (fcWrap) fcWrap.hidden = !(prefs.leftPanel === 'featured' || prefs.rightPanel === 'featured');
+        const fcWrap = $('dcFeaturedControls'); if (fcWrap) fcWrap.hidden = !(prefs.leftPanel === 'featured' || prefs.rightPanel === 'featured' || prefs.cornerWidget === 'featured');
         const fcEl = $('dcFeaturedChips');
         if (fcEl) {
           if (!prefs.featuredCards.length) {
@@ -11790,7 +12190,12 @@
             updateDeckCardPrefs({ featuredCards: cur.featuredCards.filter((_, i) => i !== idx) });
           }
         });
+        $('dcShowcaseCardSel')?.addEventListener('change', (e) => updateDeckCardPrefs({ showcaseCard: e.target.value }));
         $('dcThemeSel')?.addEventListener('change', (e) => updateDeckCardPrefs({ theme: e.target.value }));
+        $('dcOuterBorderSel')?.addEventListener('change', (e) => updateDeckCardPrefs({ outerBorder: e.target.value }));
+        $('dcCmdrBorderSel')?.addEventListener('change', (e) => updateDeckCardPrefs({ cmdrBorder: e.target.value }));
+        $('dcFeaturedTitleSel')?.addEventListener('change', (e) => updateDeckCardPrefs({ featuredTitle: e.target.value }));
+        $('dcShowSummaryChk')?.addEventListener('change', (e) => updateDeckCardPrefs({ showSummary: e.target.checked }));
         $('dcLeftPanelSel')?.addEventListener('change', (e) => {
           const val = e.target.value;
           updateDeckCardPrefs({ leftPanel: val });
@@ -12301,7 +12706,7 @@
             flags.push({ cls: 'warn', act: 'land', text: `High lands (${effLands} vs ${Math.round(st.karstenRec)} rec.)` });
           }
           if ((st.roleCounts.ramp || 0) < 6) {
-            flags.push({ cls: 'warn', act: 'search', query: '((o:"add {" OR o:"treasure token" OR (o:"search your library" o:"land" o:"onto the battlefield")) mv<=4) -t:land', text: `Low ramp (${st.roleCounts.ramp || 0})` });
+            flags.push({ cls: 'warn', act: 'search', query: '(o:"add {" OR o:"treasure token" OR (o:"search your library" o:"land" o:"onto the battlefield")) -t:land', text: `Low ramp (${st.roleCounts.ramp || 0})` });
           }
           if ((st.roleCounts.draw || 0) < 6) {
             flags.push({ cls: 'warn', act: 'search', query: '(o:"draw a card" OR o:"draw two cards" OR o:"draw three cards" OR (o:"exile the top" o:"you may play")) -t:land -o:"an opponent draws"', text: `Low draw (${st.roleCounts.draw || 0})` });
@@ -12385,12 +12790,44 @@
           <span><strong>Avg ${st.avgMvWithLands.toFixed(2)}</strong> <span style="color:var(--text-muted);">w/ lands</span></span>
           <span style="color:var(--text-muted);font-size:10.5px;">No Lands <strong>${st.avgMv.toFixed(2)}</strong> · Med ${st.medianMv.toFixed(1)} · Σ${Math.round(st.totalPipMv)}</span>`;
 
-        // Roles Blueprint HUD (Click/tap any role bar to see definition & set its target, plus inline + Custom Role!)
+        // Card Type Breakdown Pie Chart (clickable: desktop groups deck by Type, mobile opens breakdown modal)
+        if (els.cardTypesChart) {
+          const tEntries = CARD_TYPE_CHART_META
+            .map((m) => ({ ...m, count: st.typeCounts?.[m.key] || 0 }))
+            .filter((m) => m.count > 0);
+          const tTotal = tEntries.reduce((s, x) => s + x.count, 0);
+          if (!tTotal) {
+            els.cardTypesChart.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">No cards in deck yet.</span>`;
+          } else {
+            const R = 38;
+            const C = 2 * Math.PI * R;
+            let offset = 0;
+            const segs = tEntries.map((m) => {
+              const len = (m.count / tTotal) * C;
+              const dash = `${len.toFixed(2)} ${(C - len).toFixed(2)}`;
+              const html = `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${m.color}" stroke-width="18" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset).toFixed(2)}" data-stat-type="${esc(m.key)}"><title>${esc(m.label)}: ${m.count} (${Math.round((m.count / tTotal) * 100)}%)</title></circle>`;
+              offset += len;
+              return html;
+            }).join('');
+            const sortedLegend = [...tEntries].sort((a, b) => (a.key === 'Land' ? 1 : 0) - (b.key === 'Land' ? 1 : 0) || b.count - a.count);
+            els.cardTypesChart.innerHTML = `
+              <svg class="type-pie-svg" viewBox="0 0 100 100" role="img" aria-label="Deck breakdown by card type" data-stat-type="__all__">
+                <circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="18" />
+                <g transform="rotate(-90 50 50)">${segs}</g>
+                <text x="50" y="51" text-anchor="middle" dominant-baseline="central" fill="var(--text)" font-size="18" font-weight="800">${tTotal}</text>
+              </svg>
+              <div class="type-pie-legend">
+                ${sortedLegend.map((m) => `
+                  <button type="button" class="type-pie-item" data-stat-type="${esc(m.key)}" title="Click to view ${esc(m.label)} (${m.count})">
+                    <span class="type-pie-lbl"><span class="type-pie-dot" style="background:${m.color}"></span>${esc(m.label)}</span>
+                    <span class="type-pie-cnt">${m.count}</span>
+                  </button>`).join('')}
+              </div>`;
+          }
+        }
+
+        // Roles Blueprint HUD (Desktop: click to group deck by Role; Mobile: opens Role cards modal)
         const allRolesForHud = getAllRoles();
-        const customCntForHud = (appState.customRoles || []).length;
-        const addCustomHudHtml = customCntForHud < MAX_CUSTOM_ROLES
-          ? `<button type="button" class="role-stat-btn add-custom-stat ${allRolesForHud.length % 2 === 0 ? 'span-full' : ''}" data-open-stats-custom="1" title="Create a persistent custom role (${customCntForHud}/${MAX_CUSTOM_ROLES} used)">+ Custom Role (${customCntForHud}/${MAX_CUSTOM_ROLES})</button>`
-          : '';
         els.rolesHud.innerHTML = allRolesForHud.map((r) => {
           const count = st.roleCounts[r.id] || 0;
           const rawTarget = Number(deck.roleTargets[r.id] || 0);
@@ -12398,23 +12835,23 @@
           const pct = target > 0 ? Math.min(100, Math.round((count / target) * 100)) : 0;
           const slotCls = r.slotCls ? ` ${r.slotCls}` : '';
           return `
-            <button type="button" class="role-stat-btn${slotCls} ${rawTarget > 0 ? 'has-target' : ''} ${(count === 0 && rawTarget === 0) ? 'is-empty' : ''}" data-role-target="${esc(r.id)}" title="${esc(r.label)}: ${esc(r.desc)} (Click/tap to set target)">
+            <button type="button" class="role-stat-btn${slotCls} ${rawTarget > 0 ? 'has-target' : ''} ${(count === 0 && rawTarget === 0) ? 'is-empty' : ''}" data-role-target="${esc(r.id)}" title="${esc(r.label)}: ${esc(r.desc)}">
               <div class="role-stat-top">
                 <span class="role-dot-lbl"><span class="role-dot"></span>${esc(r.label)}</span>
-                <span>${count} / ${target}</span>
+                <span>${rawTarget > 0 ? `${count} / ${rawTarget}` : count}</span>
               </div>
               <div class="role-bar-bg"><div class="role-bar-fill" style="width:${pct}%"></div></div>
             </button>`;
-        }).join('') + addCustomHudHtml;
+        }).join('');
 
-        // Mana Curve (Pure visual gauge)
+        // Mana Curve (Clickable: desktop sorts/groups deck by MV; mobile opens MV breakdown modal)
         const maxC = Math.max(1, ...st.curve);
         els.curveChart.innerHTML = st.curve.map((cnt, i) => `
-          <div class="curve-col" title="Mana Value ${i === 7 ? '7+' : i}: ${cnt} nonland card${cnt === 1 ? '' : 's'}">
+          <button type="button" class="curve-col" data-stat-curve="${i}" title="Mana Value ${i === 7 ? '7+' : i}: ${cnt} nonland card${cnt === 1 ? '' : 's'} — click to view">
             <span class="curve-cnt">${cnt || ''}</span>
             <div class="curve-fill" style="height:${Math.round((cnt / maxC) * 48)}px"></div>
             <span class="curve-lbl">${i === 7 ? '7+' : i}</span>
-          </div>`).join('');
+          </button>`).join('');
 
         // WUBRGC Color-Matched Pips vs. Producers with % share so pips vs sources compare apples-to-apples
         const idSet = getCommanderIdentitySet(deck);
@@ -14651,15 +15088,17 @@
         // 1. Check user's existing custom roles first for exact label/id match
         const existingCustom = (appState.customRoles || []).find((c) => c.label.toLowerCase() === low || c.id === `c_${low.replace(/[^a-z0-9]+/g, '_')}`);
         if (existingCustom) return existingCustom.id;
-        // 2. Match built-in core roles
-        if (/ramp|mana|rock|dork|treasure|ritual/.test(low)) return 'ramp';
+        // 2. Match built-in core roles (10-verb taxonomy)
+        if (/ramp|mana|rock|dork|treasure|ritual|land\s*drop/.test(low)) return 'ramp';
         if (/draw|advantage|cantrip|loot|impulse|card/.test(low)) return 'draw';
         if (/wipe|sweeper|wrath|boardwipe|mass/.test(low)) return 'wipe';
-        if (/removal|interaction|spot|destroy|exile|kill|bounce|edict/.test(low)) return 'removal';
-        if (/protect|counter|permission|stax|fog|hexproof|save/.test(low)) return 'protect';
+        if (/remov|interaction|spot|destroy|exile|kill|bounce|edict/.test(low)) return 'removal';
+        if (/hate|stax|tax|lock|denial|prison|pillow\s*fort/.test(low)) return 'hate';
+        if (/protect|counter|permission|fog|hexproof|indestructible|save|shield/.test(low)) return 'protect';
+        if (/recur|reanimat|regrowth|reviv|graveyard/.test(low)) return 'recur';
         if (/tutor|search|pod/.test(low)) return 'tutor';
         if (/combo|infinite|loop/.test(low)) return 'combo';
-        if (/finish|wincon|win|closer|overrun|burn|drain/.test(low)) return 'finisher';
+        if (/finish|wincon|win|closer|overrun|burn|drain|anthem/.test(low)) return 'finisher';
         // 3. Defer custom hashtag adoption so finalizeImportedCustomRoles() picks the highest-quantity tags first!
         const safeCustom = sanitizeCustomRoleLabel(cleaned);
         if (safeCustom) {
@@ -15235,8 +15674,8 @@
       }
 
       // Optional Cloudflare Worker proxy base URL (see cloudflare-worker/README.md).
-      // Leave empty to use existing direct/public relay fallbacks; set after deploying the Worker.
-      const IMPORT_PROXY_URL = 'https://api.edhlite.app';
+      // Disabled while Moxfield does not offer API access to deck builders.
+      const IMPORT_PROXY_URL = '';
 
       async function fetchViaProxyWorkerWithMeta(targetUrl, expectJson = true, timeoutMs = 10000) {
         const base = String(IMPORT_PROXY_URL || '').trim().replace(/\/+$/, '');
@@ -15587,88 +16026,7 @@
         setTimeout(() => els.importTextarea.focus(), 40);
       }
 
-      function guideMoxfieldPasteFallback(deckId) {
-        setImportModalMode('paste');
-        if (/^https?:\/\/(www\.)?moxfield\.com\//i.test(els.importTextarea.value.trim())) {
-          els.importTextarea.value = '';
-        }
-        const safeDeckUrl = `https://www.moxfield.com/decks/${encodeURIComponent(deckId)}`;
-        els.importStatus.textContent = '';
-        const wrap = document.createElement('div');
-        wrap.style.display = 'flex';
-        wrap.style.flexDirection = 'column';
-        wrap.style.gap = '4px';
-        const line1 = document.createElement('span');
-        line1.textContent = 'Could not pull that Moxfield URL automatically (private deck or Cloudflare challenge).';
-        const line2 = document.createElement('span');
-        line2.style.color = 'var(--text)';
-        line2.textContent = 'Quick fallback: on Moxfield click More → Export → Copy for Moxfield, then paste your list above!';
-        const link = document.createElement('a');
-        link.href = safeDeckUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.style.color = 'var(--accent-text)';
-        link.style.fontWeight = '700';
-        link.style.alignSelf = 'flex-start';
-        link.textContent = 'Open this deck on Moxfield ↗';
-        wrap.append(line1, line2, link);
-        els.importStatus.replaceChildren(wrap);
-        setTimeout(() => els.importTextarea.focus(), 40);
-      }
-
-      async function tryFetchMoxfieldById(deckId) {
-        const v3Url = `https://api2.moxfield.com/v3/decks/all/${encodeURIComponent(deckId)}`;
-        const v2Url = `https://api2.moxfield.com/v2/decks/all/${encodeURIComponent(deckId)}`;
-        const exportTxtUrl = `https://api2.moxfield.com/v2/decks/all/${encodeURIComponent(deckId)}/export`;
-
-        // 0. Dedicated Cloudflare Worker proxy (instant & reliable once deployed + Moxfield-whitelisted)
-        if (IMPORT_PROXY_URL) {
-          els.importStatus.textContent = `Fetching Moxfield deck (${deckId})…`;
-          const v3Res = await fetchViaProxyWorkerWithMeta(v3Url, true, 10000);
-          if (v3Res.notFound) return null;
-          const workerV3 = parseMoxfieldJson(v3Res.payload);
-          if (workerV3) return workerV3;
-          const txtRes = await fetchViaProxyWorkerWithMeta(exportTxtUrl, false, 8000);
-          if (txtRes.notFound) return null;
-          if (txtRes.payload && typeof txtRes.payload === 'string') {
-            const parsedWorkerTxt = parseDeckTextToItems(txtRes.payload);
-            if (parsedWorkerTxt.items.length >= 5) return parsedWorkerTxt;
-          }
-        }
-
-        // 1. Sequential Jina browser relay in raw text mode (extracts ONLY title + decklist, ignoring Primer completely!)
-        els.importStatus.textContent = `Reading Moxfield decklist & title (~6–14s)…`;
-        const jinaV3 = parseMoxfieldJson(await fetchViaJinaSequential(v3Url, true, 24000, { 'X-Respond-With': 'text' }));
-        if (jinaV3) return jinaV3;
-
-        await new Promise((r) => setTimeout(r, 400));
-        const jinaV2 = parseMoxfieldJson(await fetchViaJinaSequential(v2Url, true, 20000, { 'X-Respond-With': 'text' }));
-        if (jinaV2) return jinaV2;
-
-        // 3. Lightweight Primer-free `/export` text endpoint via Jina + rendered deck page with Primer DOM excluded!
-        await new Promise((r) => setTimeout(r, 400));
-        els.importStatus.textContent = `Reading Moxfield decklist page…`;
-        const md = await fetchViaJinaSequential(
-          `https://www.moxfield.com/decks/${encodeURIComponent(deckId)}`,
-          false,
-          22000,
-          { 'X-Respond-With': 'markdown', 'X-Remove-Selector': '.primer, [class*="primer"], nav, footer' }
-        );
-        const parsedMd = parseMoxfieldRenderedMarkdown(md);
-        if (parsedMd) return parsedMd;
-
-        await new Promise((r) => setTimeout(r, 400));
-        const jinaExportTxt = await fetchViaJinaSequential(exportTxtUrl, false, 16000, { 'X-Respond-With': 'text' });
-        if (jinaExportTxt && typeof jinaExportTxt === 'string') {
-          const parsedTxt = parseDeckTextToItems(jinaExportTxt);
-          if (parsedTxt.items.length >= 5) return parsedTxt;
-        }
-
-        return null;
-      }
-
       const ALLOWED_IMPORT_HOST_SUFFIXES = [
-        'moxfield.com',
         'archidekt.com',
         'manabox.app',
         'tappedout.net',
@@ -15722,29 +16080,10 @@
 
         const host = u.hostname.toLowerCase();
         if (!ALLOWED_IMPORT_HOST_SUFFIXES.some((sfx) => host === sfx || host.endsWith('.' + sfx))) {
-          throw new Error('Unsupported URL host. Supported sites: Moxfield, Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish, GitHub Gist/Raw, or EDH Lite Share Links.');
+          throw new Error('Unsupported URL host. Supported sites: Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish, GitHub Gist/Raw, or EDH Lite Share Links. For Moxfield, copy your decklist and use Tab 2 (Paste List).');
         }
 
-        // 1. Moxfield URL (automatically strips `/primer` or trailing words if pasted!)
-        if (host.includes('moxfield.com')) {
-          const m = u.pathname.match(/\/decks\/([A-Za-z0-9_-]+)/);
-          if (!m) throw new Error('Could not find a deck ID in that Moxfield URL.');
-          const rawId = m[1];
-          const hit = await tryFetchMoxfieldById(rawId);
-          if (hit) return hit;
-
-          // Moxfield deck IDs are 22 Base64URL chars — if extra words got pasted onto the end of the URL, retry the clean 22-char ID
-          if (rawId.length > 22) {
-            const trimmedId = rawId.slice(0, 22);
-            const retryHit = await tryFetchMoxfieldById(trimmedId);
-            if (retryHit) return retryHit;
-          }
-
-          guideMoxfieldPasteFallback(rawId.length > 22 ? rawId.slice(0, 22) : rawId);
-          return null;
-        }
-
-        // 2. Archidekt URL: https://archidekt.com/decks/<numericId>/...
+        // 1. Archidekt URL: https://archidekt.com/decks/<numericId>/...
         if (host.includes('archidekt.com')) {
           const m = u.pathname.match(/\/decks\/(\d+)/);
           if (!m) throw new Error('Could not find a numeric deck ID in that Archidekt URL.');
@@ -15841,7 +16180,7 @@
           const parsed = parseDeckTextToItems(rawTxt);
           if (parsed.items.length) return parsed;
         }
-        throw new Error('Unsupported URL or no decklist found. Supported URLs: Moxfield, Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish, or EDH Lite Share Links.');
+        throw new Error('Unsupported URL or no decklist found. Supported URLs: Archidekt, ManaBox, TappedOut, Deckstats, MTGGoldfish, or EDH Lite Share Links.');
       }
 
       async function commitParsedImport({ title, items, edhLiteMeta, autoDetectTopCommander }, forcedDest = null) {
@@ -16085,7 +16424,7 @@
           if (ui.importMode === 'url') {
             const rawUrl = els.importUrlInput.value.trim();
             if (!rawUrl) {
-              els.importStatus.textContent = 'Paste a Moxfield, Archidekt, ManaBox, TappedOut, Deckstats, or MTGGoldfish URL above.';
+              els.importStatus.textContent = 'Paste an Archidekt, ManaBox, TappedOut, Deckstats, or MTGGoldfish URL above.';
               return;
             }
             if (!navigator.onLine) {
@@ -16376,6 +16715,52 @@
             if (pipBtn) openStatsDetailModal('pip', pipBtn.dataset.statPip);
           });
         }
+        if (els.curveChart) {
+          els.curveChart.addEventListener('click', (e) => {
+            const curveBtn = e.target.closest('[data-stat-curve]');
+            if (!curveBtn) return;
+            const mvIdx = Number(curveBtn.dataset.statCurve);
+            if (isMobileLayout()) {
+              openStatsDetailModal('curve', String(mvIdx));
+            } else {
+              ui.deckGroup = 'mv';
+              ui.deckSort = 'cmc';
+              ui.deckSortDir = 'asc';
+              ui.filterRoleId = '';
+              syncGroupSortPillsUI();
+              refreshAllViews();
+              const targetLbl = mvIdx === 7 ? 'Mana Value 7+' : `Mana Value ${mvIdx}`;
+              requestAnimationFrame(() => {
+                const hdr = [...(els.deckList?.querySelectorAll('.deck-group-head') || [])]
+                  .find((h) => (h.firstElementChild?.textContent || '').trim() === targetLbl);
+                if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            }
+          });
+        }
+        if (els.cardTypesChart) {
+          els.cardTypesChart.addEventListener('click', (e) => {
+            const typeBtn = e.target.closest('[data-stat-type]');
+            if (!typeBtn) return;
+            const tKey = typeBtn.dataset.statType;
+            if (isMobileLayout()) {
+              openStatsDetailModal('types', tKey === '__all__' ? '' : tKey);
+            } else {
+              ui.deckGroup = 'type';
+              ui.filterRoleId = '';
+              syncGroupSortPillsUI();
+              refreshAllViews();
+              if (tKey && tKey !== '__all__') {
+                const tLow = tKey.toLowerCase();
+                requestAnimationFrame(() => {
+                  const hdr = [...(els.deckList?.querySelectorAll('.deck-group-head') || [])]
+                    .find((h) => (h.firstElementChild?.textContent || '').trim().toLowerCase().startsWith(tLow));
+                  if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+              }
+            }
+          });
+        }
         if (els.statsDetailModalBody) {
           els.statsDetailModalBody.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-sd-card]');
@@ -16490,6 +16875,56 @@
               ${fetches.length ? `<div class="sd-group-title">Virtual Fetch Sources (${sumQty(fetches)})</div>${renderCards(fetches, () => 'Fetch')}` : ''}
               <div class="sd-group-title">Early Ramp Sources ≤2 MV (${sumQty(ramp)})</div>
               ${renderCards(ramp, (it) => `MV ${it.card.cmc || 0}`)}`;
+          } else if (kind === 'curve') {
+            const focusIdx = arg !== '' ? Number(arg) : -1;
+            const nonZero = st.curveCards.map((arr, i) => ({ i, arr })).filter((x) => x.arr.length > 0);
+            const ordered = focusIdx >= 0 && st.curveCards[focusIdx]?.length
+              ? [{ i: focusIdx, arr: st.curveCards[focusIdx] }, ...nonZero.filter((x) => x.i !== focusIdx)]
+              : nonZero;
+            els.statsDetailModalTitle.textContent = focusIdx >= 0 ? `Mana Value ${focusIdx === 7 ? '7+' : focusIdx}` : 'Cards by Mana Value';
+            els.statsDetailModalBody.innerHTML = ordered.length
+              ? ordered.map(({ i, arr }) => `
+                <div class="sd-group-title">MV ${i === 7 ? '7+' : i} (${arr.reduce((s, x) => s + x.qty, 0)})</div>
+                ${renderCards(arr, (it) => `MV ${it.cmc}`)}`).join('')
+              : '<div style="font-size:12px;color:var(--text-muted);padding:4px 0;">No nonland cards in deck yet.</div>';
+          } else if (kind === 'types') {
+            const focusType = arg || '';
+            const metaList = CARD_TYPE_CHART_META.filter((m) => (st.typeCards?.[m.key] || []).length > 0);
+            const ordered = focusType && (st.typeCards?.[focusType] || []).length
+              ? [CARD_TYPE_CHART_META.find((m) => m.key === focusType), ...metaList.filter((m) => m.key !== focusType)].filter(Boolean)
+              : metaList;
+            els.statsDetailModalTitle.textContent = focusType ? `${focusType}s (${st.typeCounts?.[focusType] || 0})` : 'Deck by Card Type';
+            els.statsDetailModalBody.innerHTML = ordered.length
+              ? ordered.map((m) => `
+                <div class="sd-group-title"><span style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${m.color};margin-right:6px;"></span>${esc(m.label)} (${st.typeCounts?.[m.key] || 0})</div>
+                ${renderCards(st.typeCards[m.key], (it) => `MV ${it.cmc}`)}`).join('')
+              : '<div style="font-size:12px;color:var(--text-muted);padding:4px 0;">No cards in deck yet.</div>';
+          } else if (kind === 'role') {
+            const allR = getAllRoles();
+            const rObj = allR.find((x) => x.id === arg);
+            const rLabel = rObj ? rObj.label : arg;
+            const matching = [];
+            deck.commanders.forEach((c) => {
+              if (getCardRoles(c, deck).includes(arg)) matching.push({ card: c, qty: 1, cmc: c.cmc || 0 });
+            });
+            deck.main.forEach((e) => {
+              if (getCardRoles(e.card, deck).includes(arg)) matching.push({ card: e.card, qty: e.qty, cmc: e.card.cmc || 0 });
+            });
+            els.statsDetailModalTitle.textContent = `${rLabel} (${matching.reduce((s, x) => s + x.qty, 0)})`;
+            els.statsDetailModalBody.innerHTML = `
+              ${rObj?.desc ? `<div class="sd-formula">${esc(rObj.desc)}</div>` : ''}
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-sm btn-primary" id="sdShowRoleInDeckBtn">Show in Deck (Grouped by Role)</button>
+              </div>
+              ${renderCards(matching, (it) => `MV ${it.cmc}`)}`;
+            $('sdShowRoleInDeckBtn')?.addEventListener('click', () => {
+              els.statsDetailModal.classList.remove('open');
+              ui.deckGroup = 'role';
+              ui.filterRoleId = arg;
+              syncGroupSortPillsUI();
+              setMobileTab('deck');
+              refreshAllViews();
+            });
           }
           els.statsDetailModal.classList.add('open');
         }
@@ -17717,6 +18152,14 @@
           if (ui.selectedRarities.has(r)) ui.selectedRarities.delete(r); else ui.selectedRarities.add(r);
           syncColorControlsUI(); runSearch(false);
         });
+        if (els.roleButtons) {
+          els.roleButtons.addEventListener('click', (e) => {
+            const b = e.target.closest('.chip-btn'); if (!b) return;
+            const rid = b.dataset.role;
+            if (ui.selectedRoles.has(rid)) ui.selectedRoles.delete(rid); else ui.selectedRoles.add(rid);
+            syncColorControlsUI(); runSearch(false);
+          });
+        }
 
         // Stat comparisons
         [els.mvVal, els.powVal, els.touVal, els.usdVal].forEach((inp) => {
@@ -18205,6 +18648,7 @@
             els.singleTargetInp.value = curTgt ? String(curTgt) : '';
             els.singleTargetWrap.hidden = false;
             els.targetsGrid.hidden = true;
+            if (els.targetsCustomRoleWrap) els.targetsCustomRoleWrap.hidden = true;
             els.targetsShowAllBtn.hidden = false;
             if (els.targetsShowInDeckBtn) els.targetsShowInDeckBtn.hidden = false;
             if (els.targetsDeleteCustomBtn) els.targetsDeleteCustomBtn.hidden = !rObj.isCustom;
@@ -18214,11 +18658,12 @@
           } else {
             ui.editingTargetRoleId = null;
             ui.editingAllTargets = true;
-            els.targetsModalTitle.textContent = 'Set All Role Targets';
+            els.targetsModalTitle.textContent = 'Edit Roles & Targets';
             if (els.targetsRoleDefBox) els.targetsRoleDefBox.hidden = true;
-            els.targetsModalDesc.textContent = 'Hover any role label to view its definition. Leave blank or 0 to auto-mirror your live card count.';
+            els.targetsModalDesc.textContent = 'Add up to 4 custom roles or set optional deck targets. Leave blank or 0 to auto-mirror your live card count.';
             els.singleTargetWrap.hidden = true;
             els.targetsGrid.hidden = false;
+            if (els.targetsCustomRoleWrap) els.targetsCustomRoleWrap.hidden = (appState.customRoles || []).length >= MAX_CUSTOM_ROLES;
             els.targetsShowAllBtn.hidden = true;
             if (els.targetsShowInDeckBtn) els.targetsShowInDeckBtn.hidden = true;
             if (els.targetsDeleteCustomBtn) els.targetsDeleteCustomBtn.hidden = true;
@@ -18265,8 +18710,12 @@
           if (els.statsCustomRoleRow) els.statsCustomRoleRow.hidden = true;
           saveState();
           refreshAllViews();
+          if (els.targetsModal?.classList.contains('open') && ui.editingAllTargets) openRoleTargetModal(null);
           showToast(`Added custom role "${label}"`);
         };
+        if (els.editRolesTargetsBtn) {
+          els.editRolesTargetsBtn.addEventListener('click', () => openRoleTargetModal(null));
+        }
         if (els.statsCustomRoleAddBtn) els.statsCustomRoleAddBtn.addEventListener('click', commitStatsCustomRole);
         if (els.statsCustomRoleCancelBtn) {
           els.statsCustomRoleCancelBtn.addEventListener('click', () => {
@@ -18286,16 +18735,23 @@
           });
         }
         els.rolesHud.addEventListener('click', (e) => {
-          if (e.target.closest('[data-open-stats-custom]')) {
-            if (els.statsCustomRoleRow) {
-              els.statsCustomRoleRow.hidden = false;
-              setTimeout(() => els.statsCustomRoleInp?.focus(), 20);
-            }
-            return;
-          }
           const b = e.target.closest('[data-role-target]');
           if (!b) return;
-          openRoleTargetModal(b.dataset.roleTarget);
+          const rid = b.dataset.roleTarget;
+          if (isMobileLayout()) {
+            openStatsDetailModal('role', rid);
+          } else {
+            ui.deckGroup = 'role';
+            ui.filterRoleId = '';
+            syncGroupSortPillsUI();
+            refreshAllViews();
+            const rLabel = (getAllRoles().find((r) => r.id === rid)?.label || rid).toLowerCase();
+            requestAnimationFrame(() => {
+              const hdr = [...(els.deckList?.querySelectorAll('.deck-group-head') || [])]
+                .find((h) => (h.firstElementChild?.textContent || '').trim().toLowerCase() === rLabel);
+              if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }
         });
 
         // Command Zone / Decklist / Sideboard delegation
@@ -19021,7 +19477,7 @@
       // Preserves exact filters, blind state, open filter accordions, tabs, sort/group, odds inputs, selected card, and scroll positions across cold restarts!
       const FILTER_BOX_IDS = [
         'colorFilterBox', 'producesFilterBox', 'typeFilterBox',
-        'setsFilterBox', 'rarityFilterBox', 'statsFilterBox', 'gcFilterBox'
+        'setsFilterBox', 'rarityFilterBox', 'roleFilterBox', 'statsFilterBox', 'gcFilterBox'
       ];
       let sessionSaveTimer = null;
       let bootRestoredCustomFilters = false;
@@ -19081,6 +19537,7 @@
           expandedBlocks: [...ui.expandedBlocks],
           setsQ: els.setsSearchInput.value || '',
           selectedRarities: [...ui.selectedRarities],
+          selectedRoles: [...ui.selectedRoles],
           mvOp: els.mvOp.value, mvVal: els.mvVal.value,
           powOp: els.powOp.value, powVal: els.powVal.value,
           touOp: els.touOp.value, touVal: els.touVal.value,
@@ -19188,13 +19645,22 @@
           const allowedR = new Set(['common', 'uncommon', 'rare', 'mythic']);
           ui.selectedRarities = new Set(snap.selectedRarities.filter((r) => allowedR.has(r)));
         }
+        if (Array.isArray(snap.selectedRoles)) {
+          ui.selectedRoles = new Set(snap.selectedRoles.filter((r) => isValidRoleId(r)));
+        }
 
+        const normStatSel = (v) => {
+          if (v === '7+') return '7+';
+          if (v === undefined || v === null || v === '') return '';
+          const n = Math.max(0, Math.floor(Number(v)));
+          return Number.isNaN(n) ? '' : (n >= 7 ? '7+' : String(n));
+        };
         if (validOps.has(snap.mvOp)) els.mvOp.value = snap.mvOp;
-        els.mvVal.value = snap.mvVal !== undefined && snap.mvVal !== '' ? String(Number(snap.mvVal)) : '';
+        els.mvVal.value = normStatSel(snap.mvVal);
         if (validOps.has(snap.powOp)) els.powOp.value = snap.powOp;
-        els.powVal.value = snap.powVal !== undefined && snap.powVal !== '' ? String(Number(snap.powVal)) : '';
+        els.powVal.value = normStatSel(snap.powVal);
         if (validOps.has(snap.touOp)) els.touOp.value = snap.touOp;
-        els.touVal.value = snap.touVal !== undefined && snap.touVal !== '' ? String(Number(snap.touVal)) : '';
+        els.touVal.value = normStatSel(snap.touVal);
         if (validOps.has(snap.usdOp)) els.usdOp.value = snap.usdOp;
         els.usdVal.value = snap.usdVal !== undefined && snap.usdVal !== '' ? String(Number(snap.usdVal)) : '';
 
@@ -19754,11 +20220,13 @@
             const rootVer = (rootHtml.match(/const\s+APP_SHELL_VERSION\s*=\s*['"]([^'"]+)['"]/) || [])[1] || '';
             if (rootVer !== remoteVer) return { reachable: true, remoteVer: '' };
 
-            // 3. Confirm the referenced offline-engine.js?v=... in the new HTML is also deployed (HTTP 200)
-            const oeMatch = rootHtml.match(/<script\s+src=["'](\.\/offline-engine\.js[^"']*)["']/i);
-            if (oeMatch && oeMatch[1]) {
-              const oeRes = await fetch(oeMatch[1], { method: 'GET', cache: 'reload' });
-              if (!oeRes.ok) return { reachable: true, remoteVer: '' };
+            // 3. Confirm referenced shell scripts (staple-roles.js & offline-engine.js) in the new HTML are also deployed (HTTP 200)
+            const scriptMatches = [...rootHtml.matchAll(/<script\s+src=["'](\.\/(?:staple-roles|offline-engine)\.js[^"']*)["']/gi)];
+            for (const sm of scriptMatches) {
+              if (sm[1]) {
+                const sRes = await fetch(sm[1], { method: 'GET', cache: 'reload' });
+                if (!sRes.ok) return { reachable: true, remoteVer: '' };
+              }
             }
             return { reachable: true, remoteVer };
           } catch (_) {
