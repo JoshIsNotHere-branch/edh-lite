@@ -44,13 +44,13 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b1120;
-      --surface: #0f172a;
-      --surface-2: #152033;
-      --surface-3: #1e293b;
-      --surface-hover: #253449;
-      --border: #1e2a3f;
-      --border-strong: #324663;
+      --bg: #0a0e16;
+      --surface: #111621;
+      --surface-2: #181f2d;
+      --surface-3: #222b3d;
+      --surface-hover: #2b364c;
+      --border: #20293b;
+      --border-strong: #323f58;
       --text: #f1f5f9;
       --text-muted: #b0c1d8;
       --text-dim: #95a8c2;
@@ -77,6 +77,14 @@
 
       --radius-sm: 6px;
       --radius-md: 10px;
+    }
+
+    /* Softer primary text in dense dark-mode reading sections to reduce white-on-dark halation */
+    html:not([data-theme="light"]):not([data-contrast="high"]) #optionsModal,
+    html:not([data-theme="light"]):not([data-contrast="high"]) #guideModal,
+    html:not([data-theme="light"]):not([data-contrast="high"]) #statsPane,
+    html:not([data-theme="light"]):not([data-contrast="high"]) #deckCardModal {
+      --text: #d3deed;
     }
 
     [data-theme="light"] {
@@ -699,7 +707,7 @@
       padding: 0 9px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface-3);
       color: var(--text-muted);
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -931,6 +939,9 @@
     }
     .stat-cmp select { width: 88px; min-width: 80px; padding: 0 5px; height: 29px; font-size: 12px; }
     .stat-cmp input { flex: 1; height: 29px; font-size: 12.5px; padding: 0 7px; }
+
+    #subtypeInput { height: 28px; font-size: 12px; }
+    .filter-subhead { font-size: 11px; font-weight: 600; color: var(--text-muted); }
 
     /* Sets Block Tree */
     .sets-toolbar {
@@ -1745,9 +1756,10 @@
     .cmdr-label {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--gold-text);
+      color: #ccb04a;
       letter-spacing: 0.04em;
     }
+    [data-theme="light"] .cmdr-label { color: var(--gold-text); }
     .cmdr-zone .card-row {
       background: var(--surface);
       border-color: var(--border);
@@ -2492,6 +2504,7 @@
       border-color: var(--border-strong);
       color: var(--text);
     }
+    .viewer-price-prov { font-size: 10.8px; color: var(--accent-text); }
     .foil-star {
       color: #f59e0b;
       font-weight: 800;
@@ -2765,6 +2778,8 @@
       cursor: pointer;
     }
     .archive-item:hover { background: var(--surface-hover); }
+    .curve-mv-sub { font-size: 10.5px; }
+    .stats-empty-msg { font-size: 11px; }
     .tele-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -3058,14 +3073,23 @@
       align-items: center;
       justify-content: space-between;
       padding: 6px 10px;
-      background: var(--purple-soft);
+      background: var(--surface-3);
+      border-top: 1px solid var(--border);
       cursor: ns-resize;
       user-select: none;
       touch-action: none;
       flex-shrink: 0;
     }
+    .sb-head::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 6px;
+    }
     .sb-tray:not(.open) .sb-head {
-      padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
     }
     .sb-head .sb-grip {
       position: absolute;
@@ -3075,9 +3099,9 @@
       pointer-events: none;
     }
     .sb-head.dragging .sb-grip {
-      background: var(--purple-text);
+      background: var(--accent-text);
     }
-    .sb-title { font-size: 12px; font-weight: 700; color: var(--purple-text); display: inline-flex; align-items: center; gap: 6px; }
+    .sb-title { font-size: 12px; font-weight: 700; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px; }
     .sb-body {
       display: flex;
       height: 0;
@@ -3091,7 +3115,7 @@
       pointer-events: none;
       transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, padding 0.2s ease;
     }
-    .sb-tray.dragging .sb-body { transition: none; }
+    .sb-tray.dragging .sb-body { transition: none; overflow: hidden; will-change: height; }
     .sb-tray.open .sb-body {
       opacity: 1;
       padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
@@ -3207,6 +3231,9 @@
     }
     .viewer-roles-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
     .viewer-roles-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.04em; }
+    .viewer-roles-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #viewerOracleToggleBtn { display: none; }
+    #viewerPrintBtn { height: 26px; padding: 0 9px; font-size: 11.5px; flex-shrink: 0; white-space: nowrap; }
 
     .viewer-scroll {
       flex: 1;
@@ -4077,61 +4104,90 @@
       .topbar { padding: max(7px, env(safe-area-inset-top, 0px)) max(9px, env(safe-area-inset-right, 0px)) 7px max(9px, env(safe-area-inset-left, 0px)); gap: 6px; }
       .brand-group { gap: 6px; }
       .topbar-actions { gap: 5px; }
-      .topbar-actions .btn-sm { height: 32px; padding: 0 8px; font-size: 12.6px; }
+      .topbar-actions .btn-sm { height: 33px; padding: 0 8px; font-size: 15px; }
       .brand { font-size: 16.5px; }
-      .options-gear-btn { width: 32px; height: 32px; }
+      .options-gear-btn { width: 33px; height: 33px; }
       .options-gear-btn svg { width: 17px; height: 17px; }
       .support-full-lbl { display: none; }
 
-      .btn { height: 38px; padding: 0 12px; font-size: 14px; }
+      .btn { height: 38px; padding: 0 12px; font-size: 15px; }
       .btn-sm { height: 33px; padding: 0 10px; font-size: 13px; }
 
       .mobile-tabs { display: flex; padding: 6px 8px; gap: 6px; touch-action: none; }
-      .mobile-tabs button { height: 38px; font-size: 14px; }
+      .mobile-tabs button { height: 33px; font-size: 15px; }
       .tab-pill { font-size: 11.5px; padding: 1.5px 6px; }
 
       /* 16px text inputs on mobile prevent browser auto-zoom on focus & meet mobile readability guidelines */
       input.input, textarea.textarea { height: 38px; font-size: 16px; padding: 0 10px; }
-      .select { height: 35px; font-size: 14px; padding: 0 9px; }
-      .sort-row .select { height: 34px; font-size: 13.8px; }
-      .seg-group button { font-size: 12.2px; padding: 4px 9px; }
+      .select { height: 35px; font-size: 15px; padding: 0 9px; }
+      .sort-row .select { height: 33px; font-size: 13px; background: var(--bg); border-color: var(--border-strong); }
+      .seg-group { border-color: var(--border); }
+      .seg-group button { font-size: 13px; line-height: 1.2; padding: 2.5px 7px; }
       #typeFilterBox .seg-group { align-self: flex-start; width: fit-content; }
-      .chk-inline { font-size: 12.5px; font-weight: 500; gap: 5px; }
+      .chk-inline { font-size: 13px; font-weight: 500; gap: 5px; }
 
       /* Filter Blind & Accordions scaled for thumb comfort while always leaving Search Results peeking below! */
+      #searchPane > .pane-head { padding: 6px 10px; }
+      #searchPane .search-row .input { height: 33px; background: var(--bg); border-color: var(--border-strong); }
+      #searchPane .search-row .btn { height: 33px; font-size: 15px; font-weight: 600; padding: 0 9px; }
+      #searchPane .filter-body .select,
+      #searchPane .filter-body .input { height: 33px; background: var(--bg); border-color: var(--border-strong); }
+      #searchPane .filter-body .select { font-size: 13px; }
+      #searchPane .filter-body .input { font-size: 16px; }
+      #searchPane #subtypeInput { height: 33px; font-size: 16px; }
+      #searchPane .sets-toolbar .input { height: 33px; font-size: 16px; }
+      #searchPane .stat-field label,
+      #searchPane .filter-subhead { font-size: 13px; }
+      #searchPane .stat-cmp select { height: 33px; font-size: 13px; }
+      #searchPane .stat-cmp input { height: 33px; font-size: 16px; }
+      #searchPane .filter-body .btn-sm { height: 33px; font-size: 13px; color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+      .filter-blind-inner { padding-top: 6px; }
       .filters-stack { max-height: min(44dvh, 340px); }
-      .filter-blind-handle { height: 31px; padding: 0 10px; margin-top: 6px; }
-      .blind-summary, .blind-action { font-size: 12.5px; }
+      .filter-blind-handle { height: 33px; padding: 0 10px; margin-top: 6px; }
+      .blind-summary, .blind-action { font-size: 13px; }
       .blind-grip { width: 38px; height: 4.5px; }
       details.filter-box summary { padding: 6.5px 10px; font-size: 13px; font-weight: 600; }
-      .sum-badge { font-size: 11px; padding: 1.5px 7px; }
+      .sum-badge { font-size: 13px; padding: 1.5px 7px; }
       .mana-btn { width: 30px; height: 30px; }
       .mana-btn img { width: 19px; height: 19px; }
-      .chip-btn { padding: 3.5px 9px; font-size: 12px; border-color: var(--border); }
-      .set-block-head { padding: 7px 9px; font-size: 13.2px; }
+      .chip-btn { padding: 3.5px 9px; font-size: 13px; border-color: var(--border); }
+      .set-block-head { padding: 7px 9px; font-size: 13px; }
       .set-item { font-size: 13px; padding: 4px 4px; }
 
-      /* Compact Mobile Deck Header + Blind Closer + Stretched [Tools ▸] Button so 8-10 cards are visible in #deckList */
-      #deckPane > .pane-head { padding: 6px 9px 5px; gap: 0; }
-      #deckPane .deck-blind-inner { gap: 5px; }
-      #deckPane .deck-controls-row .select { height: 32px; font-size: 12.6px; }
-      #deckPane .deck-controls-row .btn { height: 32px; font-size: 12.2px; padding: 0 9px; font-weight: 600; }
-      #deckPane .cmdr-zone { padding: 5px 7px; gap: 4px; }
-      #deckPane .stats-bar { flex-direction: column; align-items: stretch; gap: 5px; }
+      /* Compact Mobile Deck Header + Blind Closer + Equalized 33px Controls & 6px Buffers */
+      #deckPane > .pane-head { padding: 6px 10px; gap: 0; }
+      #deckPane .deck-blind-inner { gap: 6px; }
+      #deckPane .deck-controls-row { gap: 6px; }
+      #deckPane .deck-controls-row .select { height: 33px; font-size: 12.6px; background: var(--bg); border-color: var(--border-strong); }
+      #deckPane .deck-controls-row .btn { height: 33px; font-size: 15px; padding: 0 9px; font-weight: 600; }
+      #deckPane .cmdr-zone { padding: 4px 6px; gap: 4px; background: color-mix(in srgb, var(--surface-2) 82%, var(--bg)); border-color: var(--border); }
+      #deckPane .cmdr-zone .card-row { padding: 3px 6px; gap: 6px; }
+      #deckPane .cmdr-zone .card-thumb { width: 38px; height: 28px; }
+      #deckPane #cmdrBrowseBtn { height: 28px; font-size: 13px; padding: 0 8px; }
+      #deckPane .stats-bar { flex-direction: column; align-items: stretch; gap: 6px; }
       #deckPane .stats-pills { width: 100%; gap: 8px; flex-wrap: wrap; }
+      #deckPane .stats-pills:not(:has(> :not([hidden]))) { display: none; }
       #deckStatsActions {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 5px;
+        gap: 6px;
         width: 100%;
-        padding-top: 4px;
+        padding-top: 0;
+        border-top: none;
+      }
+      #deckPane .stats-pills:has(> :not([hidden])) + #deckStatsActions {
+        padding-top: 6px;
         border-top: 1px solid var(--border);
       }
-      #deckStatsActions .btn { justify-content: center; height: 29px; font-size: 12px; font-weight: 600; }
+      #deckStatsActions .btn { justify-content: center; height: 33px; font-size: 13px; font-weight: 600; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #deckStatsActions .btn:hover:not(:disabled) { color: var(--text); }
+      #deckStatsActions .bracket-btn { color: var(--gold-text); }
+      #deckStatsActions .combos-btn:not(.empty) { color: #f9a8d4; }
+      #deckStatsActions .bracket-btn.violation { color: var(--danger-text); }
 
       .pane-subbar { padding: 6px 11px; font-size: 13.2px; }
       .pane-subbar .count { font-size: 12.5px; }
-      .deck-group-head { font-size: 11.8px; padding: 7px 4px 3px; }
+      .deck-group-head { font-size: 15px; letter-spacing: 0.03em; padding: 7px 4px 3px; }
 
       /* Card Rows, Art Thumbnails, Mana Symbols & +/- Touch Buttons (+14% boost) */
       .scroll-list { gap: 6px; padding: 9px; overscroll-behavior: contain; }
@@ -4139,42 +4195,207 @@
       .card-thumb { width: 56px; height: 41px; border-radius: 5px; }
       .card-info { gap: 2px; }
       .card-name { font-size: 15px; }
-      .card-type { font-size: 12.8px; }
-      .inline-price { font-size: 12.2px; }
+      .card-type { font-size: 12px; }
+      .inline-price { font-size: 12px; }
       .mana-sym { width: 17.5px; height: 17.5px; }
       .mana-cost { gap: 1.5px; }
       .row-actions { gap: 7px; }
       .mini-btn { width: 35px; height: 35px; font-size: 16.5px; border-radius: 6px; }
       .qty-num { min-width: 17px; font-size: 13.5px; }
-      .role-pill { min-height: 24px; font-size: 11px; line-height: 17px; padding: 2px 8px; }
+      .role-pill { min-height: 24px; font-size: 12px; line-height: 17px; padding: 2px 8px; }
       .toast-action { min-height: 32px; padding: 5px 14px; font-size: 13px; }
       .status-badge, .gc-badge, .off-id-badge { font-size: 10.8px; line-height: 17px; padding: 0 6px; }
 
       /* Deck Header, Stats & Sample Hand rows on mobile */
-      .cmdr-label { font-size: 12px; }
+      .cmdr-label { font-size: 13px; }
       .stats-bar { font-size: 12.8px; }
-      .deck-subbar { padding: 4px 9px; gap: 5px; flex-wrap: nowrap; }
+      /* Import Modal — consistent 33px controls, recessed fields & calm secondary contrast */
+      #importModal .combo-tabs button { height: 33px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; font-size: 12.2px; }
+      #importModal .input,
+      #importModal .select,
+      #importModal .textarea { background: var(--bg); border-color: var(--border-strong); }
+      #importModal .input,
+      #importModal .select { height: 33px; font-size: 13px; }
+      #importModal #importUrlInput,
+      #importModal #importTextarea { font-size: 16px; }
+      #importModal .modal-foot .btn,
+      #importChooseFileBtn { height: 33px; font-size: 12.6px; }
+      #importModal .modal-body .btn-sm { height: 33px; font-size: 12.2px; color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+      #importModal .modal-foot .btn:not(.btn-primary) { color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+      #archiveConflictSel { height: 33px !important; font-size: 12.2px !important; }
+      #importDestSel { height: 33px !important; font-size: 12.6px !important; }
+      .deck-subbar { padding: 4px 9px; gap: 5px; flex-wrap: nowrap; background: color-mix(in srgb, var(--bg) 65%, var(--surface)); }
       .deck-subbar-controls { width: auto; flex: 0 1 auto; }
       .deck-subbar-right { width: auto; justify-content: flex-end; }
       .deck-subbar-right #deckCountPill { display: none; }
-      .subbar-pill-btn { height: 31px; font-size: 12.2px; padding: 0 7px; flex-shrink: 0; }
-      .subbar-dir-btn { width: 31px; height: 31px; font-size: 14px; flex-shrink: 0; }
-      .subbar-count { font-size: 12.4px; }
-      .deck-total-price { height: 31px; font-size: 12.4px; padding: 0 7px; white-space: nowrap; }
-      .sb-title { font-size: 13.2px; }
-      .sb-head { min-height: 36px; padding: 5px 10px; }
-      .blueprint-title { font-size: 12px; }
-      .tele-lbl { font-size: 10.5px; }
-      .tele-val { font-size: 14px; }
-      .tele-sub { font-size: 11px; }
-      .role-stat-top { font-size: 12.5px; }
-      .pip-item-top { font-size: 12.5px; }
-      .pip-nums { font-size: 11.8px; }
-      .odds-pill-top { font-size: 12.5px; }
-      .odds-pill-sub { font-size: 11px; }
+      .subbar-pill-btn { height: 33px; font-size: 13px; padding: 0 7px; flex-shrink: 0; }
+      .subbar-dir-btn { width: 33px; height: 33px; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+      .subbar-count { font-size: 13px; }
+      .deck-total-price { height: 33px; font-size: 13px; padding: 0 7px; white-space: nowrap; }
+      .deck-total-price .prov-tag { font-size: 13px; }
+      .sb-title { font-size: 13px; }
+      #sbExpandLabel { color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+      .sb-head { min-height: 42px; height: auto; padding: 7px 10px; }
+      /* Stats Tab — uniform 15px headers, 13px main, 12px subtext, 6px buffers & 33px controls */
+      #statsPane .stats-pane-header { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      #statsPane .stats-pane-title { font-size: 15px; }
+      #statsPane .stats-pane-scroll { padding: 6px 8px; gap: 6px; }
+      #statsPane .stats-top-bar { gap: 6px; }
+      #statsPane .stats-section { padding: 8px; gap: 6px; border-color: var(--border); }
+      #statsPane .chart-box { padding: 8px; gap: 6px; border-color: var(--border); }
+      #statsPane .charts-grid,
+      #statsPane .telemetry-strip,
+      #statsPane .roles-hud,
+      #statsPane .odds-grid,
+      #statsPane .odds-fields-grid,
+      #statsPane #pipsChart { gap: 6px; }
+      #statsPane .blueprint-head,
+      #statsPane .stats-role-row,
+      #statsPane .odds-head { gap: 6px; }
+      #statsPane .blueprint-title { font-size: 15px; }
+      #statsPane .blueprint-head > span:not(.blueprint-title) { font-size: 12px !important; color: var(--text-muted) !important; }
+      #statsPane .pips-legend > span:not(.blueprint-title) { font-size: 12px; color: var(--text-muted); }
+      #sampleHandBtn { height: 33px !important; min-height: 33px !important; padding: 0 10px !important; font-size: 15px !important; }
+      #editRolesTargetsBtn { height: 33px !important; padding: 0 9px !important; font-size: 13px !important; font-weight: 600; color: var(--text-muted); border-color: var(--border); background: var(--surface-2); }
+      #oddsPresetSel { height: 33px !important; font-size: 13px !important; background: var(--bg); border-color: var(--border-strong); }
+      #statsPane .odds-field span { font-size: 12px; }
+      #statsPane .odds-field .input { height: 33px; font-size: 16px; background: var(--bg); border-color: var(--border-strong); }
+      #statsPane .odds-head .chk-inline { font-size: 13px; }
+      #oddsCalcSummary { font-size: 13px !important; }
+      #statsPane .curve-cnt,
+      #statsPane .curve-lbl { font-size: 12px; }
+      #statsPane .curve-mv-strip { font-size: 13px; gap: 6px; }
+      #statsPane .curve-mv-sub { font-size: 12px; }
+      #statsPane .health-flag { font-size: 12px; }
+      #statsPane .type-pie-item,
+      #statsPane .type-pie-cnt { font-size: 13px; }
+      #statsPane .stats-empty-msg { font-size: 12px; }
+      #statsPane .odds-turn-strip { gap: 6px; }
+      #statsPane .odds-turn-cell { padding: 5px 4px; gap: 2px; border-color: var(--border); background: var(--surface-2); }
+      #statsPane .odds-turn-cell.focus { border-color: var(--accent); background: var(--accent-soft); }
+      #statsPane .odds-turn-lbl { font-size: 12px; }
+      #statsPane .odds-turn-val { font-size: 13px; }
+      .blueprint-title { font-size: 15px; }
+      .tele-lbl { font-size: 12px; }
+      .tele-val { font-size: 13px; }
+      .tele-sub { font-size: 12px; color: var(--text-muted); }
+      .role-stat-top { font-size: 13px; }
+      .pip-item-top { font-size: 13px; }
+      .pip-nums { font-size: 12px; }
+      .odds-pill-top { font-size: 13px; }
+      .odds-pill-sub { font-size: 12px; }
+      /* Sample Hand Modal — unified 15px headers, 13px main, 12px subtext, 6px buffers & 33px controls */
+      #handModal .modal { border-color: var(--border); }
+      #handModal .modal-head { min-height: 45px; padding: 6px 10px !important; gap: 6px; }
+      #handModalTitle { font-size: 15px; line-height: 1.2; }
+      #handModal .modal-head > button[data-close] { width: 33px; height: 33px; min-height: 33px; line-height: 1; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #handModal .modal-body { padding: 6px 10px !important; gap: 6px !important; }
+      #handModal .hand-meta-bar { padding: 6px 8px; gap: 6px; font-size: 12px; }
+      #handModal .hand-controls { gap: 6px; }
+      #handModal .hand-controls .btn-sm { height: 33px; font-size: 13px; font-weight: 600; padding: 0 9px; }
+      #handModal .hand-controls .btn-sm:not(.btn-primary):not(.btn-gold) { border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #handModal .hand-controls .chk-inline { font-size: 13px; }
+      #handPromptBar { font-size: 12px !important; }
+      #handModal .hand-list { gap: 6px; }
+      #handModal .hand-row { padding: 5px 8px; gap: 8px; border-color: var(--border); }
+      #handModal .hand-row.selected { border-color: var(--accent); background: var(--accent-soft); }
+      #handModal .hand-row.bottom-pick { border-color: var(--danger); background: var(--danger-soft); }
+      #handModal .hand-row.drawn-turn { border-color: var(--gold-border); }
+      #handModal .hand-row-thumb { width: 48px; height: 35px; }
+      #handModal .hand-row-name { font-size: 15px; }
+      #handModal .hand-row-sub { font-size: 12px; }
+      #handModal .hand-pill { font-size: 12px; line-height: 17px; }
+      #handModal .hand-bottom-btn { height: 33px; font-size: 12px; padding: 0 8px; border-color: var(--border); }
+      #handModal .modal-foot { padding: 6px 10px !important; gap: 6px; }
+      #handModal .modal-foot > span { font-size: 12px !important; }
+      #handModal .modal-foot .btn-sm { height: 33px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+
+      /* Stats Detail / Deck Price Breakdown Modal — unified mobile design */
+      #statsDetailModal .modal { border-color: var(--border); }
+      #statsDetailModal .modal-head { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      #statsDetailModalTitle { font-size: 15px; line-height: 1.2; }
+      #statsDetailModal .modal-head > button[data-close] { width: 33px; height: 33px; min-height: 33px; line-height: 1; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #statsDetailModal .modal-body { padding: 6px 10px; gap: 6px !important; }
+      #statsDetailModal .sd-formula { padding: 8px; gap: 6px !important; border-color: var(--border); font-size: 13px; }
+      #statsDetailModal .sd-formula code { font-size: 12px; }
+      #statsDetailModal .sd-formula strong { font-size: 15px !important; }
+      #statsDetailModal .sd-formula span[style*="font-size:11.5px"],
+      #statsDetailModal .modal-body > div[style*="font-size:11.5px"] { font-size: 12px !important; }
+      #sdShowRoleInDeckBtn { height: 33px; font-size: 13px; font-weight: 600; padding: 0 10px; }
+      #statsDetailModal label[for="sdPriceProviderSel"] { font-size: 13px !important; }
+      #sdPriceProviderSel { height: 33px !important; font-size: 13px !important; background: var(--bg); border-color: var(--border-strong); }
+      #statsDetailModal .sd-formula .chk-inline { font-size: 13px !important; }
+      #statsDetailModal .sd-group-title { font-size: 13px; margin-top: 2px; }
+      #statsDetailModal .sd-card-list { gap: 6px; }
+      #statsDetailModal .sd-card-btn { padding: 6px 9px; font-size: 13px; border-color: var(--border); background: var(--surface-2); }
+      #statsDetailModal .sd-card-meta { font-size: 12px; }
+      #statsDetailModal .modal-foot { padding: 6px 10px; gap: 6px; }
+      #statsDetailModal .modal-foot .btn-sm { height: 33px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+
+      /* Options & About + Guide Modals — unified mobile design */
+      #optionsModal .modal,
+      #guideModal .modal { border-color: var(--border); }
+      #optionsModal .modal-head,
+      #guideModal .modal-head { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      #optionsModalTitle,
+      #guideModalTitle { font-size: 15px; line-height: 1.2; }
+      #optionsModal .modal-head > button[data-close],
+      #guideModal .modal-head > button[data-close] { width: 33px; height: 33px; min-height: 33px; line-height: 1; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #optionsModal .modal-body,
+      #guideModal .modal-body { padding: 6px 10px; gap: 6px !important; }
+      #optionsModal .opt-section,
+      #guideModal .opt-section { padding: 8px; gap: 6px; border-color: var(--border); }
+      #optionsModal .opt-sec-title,
+      #guideModal .opt-sec-title { font-size: 15px; }
+      #optionsModal .opt-row { gap: 6px; }
+      #optionsModal .opt-label,
+      #guideModal .opt-label { font-size: 13px; }
+      #optionsModal .opt-sub { font-size: 13px !important; color: var(--text-muted); line-height: 1.42 !important; }
+      #guideModal .opt-sub { font-size: 13px !important; color: var(--text-muted); line-height: 1.42 !important; }
+      #optionsModal .select { height: 33px; font-size: 13px; background: var(--bg); border-color: var(--border-strong); }
+      #optionsModal .modal-body .btn-sm { height: 33px; font-size: 13px; font-weight: 600; padding: 0 9px; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #optionsModal p[style*="text-dim"] { font-size: 13px !important; color: var(--text-muted) !important; }
+      #guideModal .feat-grid { gap: 6px; }
+      #guideModal .feat-card { padding: 8px; border-color: var(--border); background: var(--surface-2); }
+      #guideModal .feat-card strong { font-size: 13px; }
+      #guideModal .feat-card span,
+      #guideModal .feat-card code { font-size: 13px; color: var(--text-muted); }
+      #optionsModal .modal-foot,
+      #guideModal .modal-foot { padding: 6px 10px; gap: 6px; }
+      #optionsModal .modal-foot .btn-sm,
+      #guideModal .modal-foot .btn-sm { height: 33px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+
+      /* Deck Card Studio Modal — unified mobile design */
+      #deckCardModal { padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px)); }
+      #deckCardModal .modal { border-color: var(--border); max-height: 100% !important; }
+      #deckCardModal .deck-card-canvas-wrap { margin: 0 -10px; padding: 6px 4px; }
+      #deckCardModal .deck-card-canvas-wrap canvas { width: 100%; height: auto; max-height: none; }
+      #deckCardModal .modal-head { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      #deckCardModalTitle { font-size: 15px; line-height: 1.2; }
+      #deckCardModal .modal-head > button[data-close] { width: 33px; height: 33px; min-height: 33px; line-height: 1; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #deckCardModal .modal-body { padding: 0 10px 6px; gap: 6px !important; }
+      #deckCardModal .dc-box { padding: 8px; gap: 6px; border-color: var(--border); }
+      #deckCardModal .dc-box-title { font-size: 15px; }
+      #deckCardModal .dc-grid,
+      #deckCardModal .dc-field,
+      #deckCardModal .dc-seg,
+      #deckCardModal .dc-chips { gap: 6px; }
+      #deckCardModal .dc-field > label,
+      #deckCardModal .dc-lbl,
+      #deckCardModal .chk-inline { font-size: 13px; }
+      #deckCardModal .select { height: 33px; font-size: 13px; background: var(--bg); border-color: var(--border-strong); }
+      #deckCardModal .input { height: 33px; font-size: 16px; background: var(--bg); border-color: var(--border-strong); }
+      #deckCardModal .dc-seg .btn,
+      #deckCardModal .modal-body .btn-sm { height: 33px; font-size: 13px; font-weight: 600; padding: 0 9px; }
+      #deckCardModal .dc-seg .btn:not(.active),
+      #deckCardModal .modal-body .btn-sm:not(.btn-primary):not(.btn-danger):not(.active) { border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #deckCardModal .dc-chip { font-size: 12px; border-color: var(--border); }
+      #deckCardModal .modal-foot { padding: 6px 10px; gap: 6px; }
+      #deckCardModal .modal-foot .btn { height: 33px; font-size: 15px; font-weight: 600; padding: 0 12px; }
+      #deckCardModal .modal-foot .btn:not(.btn-primary):not(.btn-danger) { border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
       .hand-row { padding: 6px 9px; gap: 10px; }
       .hand-row-thumb { width: 48px; height: 35px; }
-      .hand-row-name { font-size: 14px; }
+      .hand-row-name { font-size: 15px; }
       .hand-row-sub { font-size: 12px; }
 
       #statsToggleBtn { display: none; }
@@ -4193,7 +4414,7 @@
         background: rgba(2, 6, 23, 0.90);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
-        padding: 10px;
+        padding: max(6px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
         z-index: 130;
         display: none;
       }
@@ -4202,21 +4423,43 @@
       .viewer-modal.viewer-over-modal { z-index: 185; }
       .modal-head > button[data-close],
       .viewer-close { width: 32px; height: 32px; min-height: 32px; font-size: 18px; }
-      .viewer-sheet {
+      .viewer-sheet,
+      .viewer-modal.viewer-over-modal .viewer-sheet {
         width: 100%;
-        max-width: 440px;
-        max-height: 95vh;
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        flex: 1 1 auto;
         background: var(--surface);
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--border);
         border-radius: var(--radius-md);
       }
-      .viewer-title { font-size: 16.5px; }
-      .viewer-img-wrap { max-width: 345px; }
-      .viewer-oracle summary { font-size: 13.5px; padding: 9px 11px; }
-      .viewer-oracle-body { font-size: 13.5px; }
-      .dock-row .btn { height: 40px; font-size: 14px; }
+      .viewer-header { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      .viewer-top-controls { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      .viewer-top-row,
+      .viewer-top-right { gap: 6px; min-height: 33px; }
+      .viewer-roles-bar { min-height: 45px; padding: 6px 10px; gap: 6px; }
+      .viewer-roles-left,
+      .viewer-roles-actions { gap: 6px; }
+      .viewer-title { font-size: 15px; line-height: 1.2; }
+      .viewer-close { width: 33px; height: 33px; min-height: 33px; line-height: 1; border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      .viewer-price-btn { height: 33px; font-size: 13px; padding: 0 6px; margin-left: -6px; line-height: 1; white-space: nowrap; }
+      .viewer-price-prov { font-size: 13px; }
+      .viewer-roles-label { font-size: 13px; line-height: 1; }
+      #viewerModal #viewerPrintBtn,
+      #viewerModal .viewer-top-controls .btn-sm,
+      #viewerModal .viewer-roles-bar .btn-sm { height: 33px; font-size: 13px; font-weight: 600; padding: 0 9px; line-height: 1; }
+      #viewerModal #viewerPrintBtn,
+      #viewerModal #viewerEditTagsBtn,
+      #viewerModal #viewerOracleToggleBtn { border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
+      #viewerModal #viewerOracleToggleBtn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+      .viewer-dock { padding: 6px 10px; gap: 6px; }
+      .viewer-dock .dock-row { gap: 6px; }
+      .viewer-dock .dock-row .btn { height: 33px; font-size: 13px; font-weight: 600; }
+      .viewer-dock .dock-row:not(:last-child) .btn { font-size: 15px; }
+      .viewer-dock .dock-row .btn:not(.btn-primary):not(.btn-danger):not(.btn-gold) { border-color: var(--border); background: var(--surface-2); color: var(--text-muted); }
       .viewer-close { display: inline-flex; }
-      .update-banner { bottom: 18px; font-size: 14px; padding: 7px 8px 7px 15px; }
+      .update-banner { bottom: 18px; font-size: 15px; padding: 7px 8px 7px 15px; }
       .opt-switch input { width: 24px; height: 24px; }
       .menu-popover {
         min-width: 250px;
@@ -4227,6 +4470,63 @@
       }
       .menu-popover button { padding: 8px 11px; font-size: 13.5px; }
       .menu-popover .menu-sub { font-size: 11.8px; }
+    }
+
+    @media (max-width: 720px) and (min-height: 521px) {
+      #viewerOracleToggleBtn { display: inline-flex; }
+      .viewer-scroll { padding: 6px 10px; gap: 6px; }
+      .viewer-scroll:has(.viewer-img-wrap) { overflow: hidden; }
+      .viewer-img-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        overflow: hidden;
+      }
+      .viewer-img-wrap .viewer-img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+      }
+      .viewer-scroll:not([data-show-oracle="1"]) .viewer-oracle { display: none !important; }
+      .viewer-scroll[data-show-oracle="1"] .viewer-img-wrap { display: none !important; }
+      .viewer-scroll[data-show-oracle="1"] .viewer-oracle {
+        display: block;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #viewerFlipBtn:not([hidden]) {
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+        height: 33px;
+        padding: 0 10px;
+        font-size: 13px;
+        background: rgba(15, 23, 42, 0.88);
+        border-color: rgba(148, 163, 184, 0.5);
+        color: #f8fafc;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2;
+      }
+      .viewer-oracle summary { display: none; }
+      .viewer-oracle-body {
+        font-size: 13px;
+        padding: 10px 12px;
+      }
     }
 
     /* Dedicated Mobile Landscape Refinement (<= 1024px wide and <= 520px tall) */
@@ -4257,7 +4557,7 @@
     @media (max-width: 720px) {
       .support-short-lbl { display: none; }
       .topbar-actions .btn-support {
-        width: 32px;
+        width: 33px;
         padding: 0;
         justify-content: center;
       }
@@ -4265,39 +4565,48 @@
     }
 
     /* UI & Text Scale Preset: Compact (Goldilocks density: compact art & rows + comfortable tappable buttons, WCAG 2.2 AA 24px+ targets) */
-    [data-ui-scale="compact"] body { font-size: 12.5px; }
-    [data-ui-scale="compact"] .brand { font-size: 15px; }
-    [data-ui-scale="compact"] .options-gear-btn { width: 30px; height: 30px; }
-    [data-ui-scale="compact"] .options-gear-btn svg { width: 15px; height: 15px; }
-    [data-ui-scale="compact"] .btn { height: 30px; font-size: 12px; padding: 0 10px; }
-    [data-ui-scale="compact"] .btn-sm { height: 26px; font-size: 11.5px; padding: 0 8px; }
-    [data-ui-scale="compact"] .input, [data-ui-scale="compact"] .select { height: 30px; font-size: 12.5px; }
-    [data-ui-scale="compact"] .card-row { padding: 3px 6px; gap: 6px; }
-    [data-ui-scale="compact"] .card-thumb { width: 36px; height: 26px; border-radius: 3px; }
-    [data-ui-scale="compact"] .card-name { font-size: 12.2px; line-height: 1.22; }
-    [data-ui-scale="compact"] .card-type { font-size: 11px; line-height: 1.22; }
-    [data-ui-scale="compact"] .inline-price { font-size: 11px; }
-    [data-ui-scale="compact"] .mana-sym { width: 14px; height: 14px; }
-    [data-ui-scale="compact"] .mini-btn { width: 26px; height: 26px; font-size: 14px; }
+    [data-ui-scale="compact"] body { font-size: 13.1px; }
+    [data-ui-scale="compact"] .brand { font-size: 15.8px; }
+    [data-ui-scale="compact"] .options-gear-btn { width: 31.5px; height: 31.5px; }
+    [data-ui-scale="compact"] .options-gear-btn svg { width: 16px; height: 16px; }
+    [data-ui-scale="compact"] .btn { height: 31.5px; font-size: 12.6px; padding: 0 10.5px; }
+    [data-ui-scale="compact"] .btn-sm { height: 27.5px; font-size: 12.1px; padding: 0 8.5px; }
+    [data-ui-scale="compact"] .input, [data-ui-scale="compact"] .select { height: 31.5px; font-size: 13.1px; }
+    [data-ui-scale="compact"] .card-row { padding: 3.5px 6.5px; gap: 6.5px; }
+    [data-ui-scale="compact"] .card-thumb { width: 40px; height: 29px; border-radius: 4px; }
+    [data-ui-scale="compact"] .card-name { font-size: 13.4px; line-height: 1.22; }
+    [data-ui-scale="compact"] .card-type { font-size: 12.1px; line-height: 1.22; }
+    [data-ui-scale="compact"] .inline-price { font-size: 11.6px; }
+    [data-ui-scale="compact"] .mana-sym { width: 15px; height: 15px; }
+    [data-ui-scale="compact"] .mini-btn { width: 27.5px; height: 27.5px; font-size: 14.7px; }
     [data-ui-scale="compact"] .role-pill,
     [data-ui-scale="compact"] .status-badge,
     [data-ui-scale="compact"] .gc-badge,
-    [data-ui-scale="compact"] .off-id-badge { font-size: 10px; line-height: 15px; }
-    [data-ui-scale="compact"] details.filter-box summary { font-size: 12px; padding: 5px 8px; }
+    [data-ui-scale="compact"] .off-id-badge { font-size: 10.5px; line-height: 15.8px; }
+    [data-ui-scale="compact"] details.filter-box summary { font-size: 12.6px; padding: 5.5px 8.5px; }
     [data-ui-scale="compact"] .viewer-oracle summary,
-    [data-ui-scale="compact"] .viewer-oracle-body { font-size: 12px; }
-    [data-ui-scale="compact"] .opt-label { font-size: 12.5px; }
-    [data-ui-scale="compact"] .opt-sub { font-size: 11.2px; }
+    [data-ui-scale="compact"] .viewer-oracle-body { font-size: 12.6px; }
+    [data-ui-scale="compact"] .opt-label { font-size: 13.1px; }
+    [data-ui-scale="compact"] .opt-sub { font-size: 11.8px; }
     @media (max-width: 720px), (max-width: 1024px) and (max-height: 520px) {
-      [data-ui-scale="compact"] body { font-size: 13px; }
-      [data-ui-scale="compact"] .card-row { padding: 4px 7px; gap: 7px; }
-      [data-ui-scale="compact"] .card-thumb { width: 40px; height: 29px; }
-      [data-ui-scale="compact"] .card-name { font-size: 12.8px; }
-      [data-ui-scale="compact"] .card-type { font-size: 11px; }
-      [data-ui-scale="compact"] .mini-btn { width: 32px; height: 32px; font-size: 16px; }
-      [data-ui-scale="compact"] .btn { height: 36px; font-size: 13px; padding: 0 11px; }
-      [data-ui-scale="compact"] .btn-sm { height: 32px; font-size: 12px; padding: 0 9px; }
-      [data-ui-scale="compact"] .mobile-tabs button { height: 38px; font-size: 13px; }
+      [data-ui-scale="compact"] body { font-size: 13.7px; }
+      [data-ui-scale="compact"] .card-row { padding: 4.5px 7.5px; gap: 7.5px; }
+      [data-ui-scale="compact"] .card-thumb { width: 44px; height: 32px; border-radius: 4px; }
+      [data-ui-scale="compact"] .card-name { font-size: 15px; }
+      [data-ui-scale="compact"] .card-type { font-size: 12px; }
+      [data-ui-scale="compact"] .inline-price { font-size: 12px; }
+      [data-ui-scale="compact"] .mini-btn { width: 33.5px; height: 33.5px; font-size: 16.8px; }
+      [data-ui-scale="compact"] .role-pill { min-height: 26.5px; font-size: 12px; line-height: 17.5px; padding: 2.5px 9px; }
+      [data-ui-scale="compact"] .btn { height: 38px; font-size: 13.7px; padding: 0 11.5px; }
+      [data-ui-scale="compact"] .btn-sm { height: 33.5px; font-size: 12.6px; padding: 0 9.5px; }
+      [data-ui-scale="compact"] .topbar-actions .btn-sm { height: 33px; font-size: 15px; }
+      [data-ui-scale="compact"] .options-gear-btn { width: 33px; height: 33px; }
+      [data-ui-scale="compact"] .mobile-tabs button { height: 33px; font-size: 15px; }
+      [data-ui-scale="compact"] details.filter-box summary { font-size: 13px; padding: 6.5px 10px; }
+      [data-ui-scale="compact"] .viewer-oracle summary,
+      [data-ui-scale="compact"] .viewer-oracle-body { font-size: 13px; }
+      [data-ui-scale="compact"] .opt-label { font-size: 13px; }
+      [data-ui-scale="compact"] .opt-sub { font-size: 13px; }
     }
 
     /* UI & Text Scale Preset: Large (+12-15% extra accessibility boost on Desktop & Mobile, hitting full 40-44px touch targets!) */
@@ -4333,25 +4642,312 @@
     [data-ui-scale="large"] .empty-state p { font-size: 14.5px; }
 
     @media (max-width: 720px), (max-width: 1024px) and (max-height: 520px) {
-      [data-ui-scale="large"] body { font-size: 16.5px; }
-      [data-ui-scale="large"] .options-gear-btn { width: 34px; height: 34px; }
-      [data-ui-scale="large"] .btn { height: 44px; font-size: 15.5px; }
-      [data-ui-scale="large"] .btn-sm { height: 38px; font-size: 14.2px; }
-      [data-ui-scale="large"] .topbar-actions .btn-sm { height: 34px; padding: 0 8px; font-size: 13px; }
-      [data-ui-scale="large"] .brand { font-size: 16.5px; }
-      [data-ui-scale="large"] .mobile-tabs button { height: 44px; font-size: 15.5px; }
-      [data-ui-scale="large"] .filter-blind-handle { height: 36px; }
+      /* Roomy (default): +1px text, +5px tap targets, 7px buffers off the Default base */
+      [data-ui-scale="default"] { --m-head: 16px; --m-body: 14px; --m-sub: 13px; --m-ctl: 38px; --m-gap: 7px; --m-bar: 52px; }
+      /* Large (large): +2px text, 44px WCAG 2.2 AAA / Apple HIG tap targets, 8px buffers off the Default base */
+      [data-ui-scale="large"] { --m-head: 17px; --m-body: 15px; --m-sub: 14px; --m-ctl: 44px; --m-gap: 8px; --m-bar: 60px; }
+
+      [data-ui-scale="default"] .topbar-actions .btn-sm,
+      [data-ui-scale="large"] .topbar-actions .btn-sm { height: var(--m-ctl); font-size: var(--m-head); padding: 0 9px; }
+      [data-ui-scale="default"] .options-gear-btn,
+      [data-ui-scale="large"] .options-gear-btn,
+      [data-ui-scale="default"] .topbar-actions .btn-support,
+      [data-ui-scale="large"] .topbar-actions .btn-support { width: var(--m-ctl); height: var(--m-ctl); }
+      [data-ui-scale="default"] .mobile-tabs,
+      [data-ui-scale="large"] .mobile-tabs { padding: var(--m-gap) 8px; gap: var(--m-gap); }
+      [data-ui-scale="default"] .mobile-tabs button,
+      [data-ui-scale="large"] .mobile-tabs button { height: var(--m-ctl); font-size: var(--m-head); }
+
+      [data-ui-scale="default"] #searchPane .search-row .input,
+      [data-ui-scale="large"] #searchPane .search-row .input,
+      [data-ui-scale="default"] #searchPane .search-row .btn,
+      [data-ui-scale="large"] #searchPane .search-row .btn,
+      [data-ui-scale="default"] #searchPane .filter-body .select,
+      [data-ui-scale="large"] #searchPane .filter-body .select,
+      [data-ui-scale="default"] #searchPane .filter-body .input,
+      [data-ui-scale="large"] #searchPane .filter-body .input,
+      [data-ui-scale="default"] #searchPane .filter-body .btn-sm,
+      [data-ui-scale="large"] #searchPane .filter-body .btn-sm,
+      [data-ui-scale="default"] #searchPane #subtypeInput,
+      [data-ui-scale="large"] #searchPane #subtypeInput,
+      [data-ui-scale="default"] #searchPane .sets-toolbar .input,
+      [data-ui-scale="large"] #searchPane .sets-toolbar .input,
+      [data-ui-scale="default"] #searchPane .stat-cmp select,
+      [data-ui-scale="large"] #searchPane .stat-cmp select,
+      [data-ui-scale="default"] #searchPane .stat-cmp input,
+      [data-ui-scale="large"] #searchPane .stat-cmp input,
+      [data-ui-scale="default"] .filter-blind-handle,
+      [data-ui-scale="large"] .filter-blind-handle,
+      [data-ui-scale="default"] #deckPane .deck-controls-row .select,
+      [data-ui-scale="large"] #deckPane .deck-controls-row .select,
+      [data-ui-scale="default"] #deckPane .deck-controls-row .btn,
+      [data-ui-scale="large"] #deckPane .deck-controls-row .btn,
+      [data-ui-scale="default"] #deckStatsActions .btn,
+      [data-ui-scale="large"] #deckStatsActions .btn,
+      [data-ui-scale="default"] .subbar-pill-btn,
+      [data-ui-scale="large"] .subbar-pill-btn,
+      [data-ui-scale="default"] .deck-total-price,
+      [data-ui-scale="large"] .deck-total-price,
+      [data-ui-scale="default"] #sampleHandBtn,
+      [data-ui-scale="large"] #sampleHandBtn,
+      [data-ui-scale="default"] #editRolesTargetsBtn,
+      [data-ui-scale="large"] #editRolesTargetsBtn,
+      [data-ui-scale="default"] #oddsPresetSel,
+      [data-ui-scale="large"] #oddsPresetSel,
+      [data-ui-scale="default"] #statsPane .odds-field .input,
+      [data-ui-scale="large"] #statsPane .odds-field .input,
+      [data-ui-scale="default"] #viewerModal #viewerPrintBtn,
+      [data-ui-scale="large"] #viewerModal #viewerPrintBtn,
+      [data-ui-scale="default"] #viewerModal .viewer-top-controls .btn-sm,
+      [data-ui-scale="large"] #viewerModal .viewer-top-controls .btn-sm,
+      [data-ui-scale="default"] #viewerModal .viewer-roles-bar .btn-sm,
+      [data-ui-scale="large"] #viewerModal .viewer-roles-bar .btn-sm,
+      [data-ui-scale="default"] .viewer-dock .dock-row .btn,
+      [data-ui-scale="large"] .viewer-dock .dock-row .btn,
+      [data-ui-scale="default"] .viewer-price-btn,
+      [data-ui-scale="large"] .viewer-price-btn,
+      [data-ui-scale="default"] #viewerFlipBtn:not([hidden]),
+      [data-ui-scale="large"] #viewerFlipBtn:not([hidden]),
+      [data-ui-scale="default"] #sdPriceProviderSel,
+      [data-ui-scale="large"] #sdPriceProviderSel,
+      [data-ui-scale="default"] #sdShowRoleInDeckBtn,
+      [data-ui-scale="large"] #sdShowRoleInDeckBtn,
+      [data-ui-scale="default"] .modal-foot .btn,
+      [data-ui-scale="large"] .modal-foot .btn,
+      [data-ui-scale="default"] .modal-body .btn-sm,
+      [data-ui-scale="large"] .modal-body .btn-sm,
+      [data-ui-scale="default"] #importModal .combo-tabs button,
+      [data-ui-scale="large"] #importModal .combo-tabs button,
+      [data-ui-scale="default"] #importModal .select,
+      [data-ui-scale="large"] #importModal .select,
+      [data-ui-scale="default"] #optionsModal .select,
+      [data-ui-scale="large"] #optionsModal .select,
+      [data-ui-scale="default"] #deckCardModal .select,
+      [data-ui-scale="large"] #deckCardModal .select,
+      [data-ui-scale="default"] #deckCardModal .input,
+      [data-ui-scale="large"] #deckCardModal .input,
+      [data-ui-scale="default"] #deckCardModal .dc-seg .btn,
+      [data-ui-scale="large"] #deckCardModal .dc-seg .btn,
+      [data-ui-scale="default"] #handModal .hand-bottom-btn,
+      [data-ui-scale="large"] #handModal .hand-bottom-btn { height: var(--m-ctl) !important; min-height: var(--m-ctl) !important; }
+
+      [data-ui-scale="default"] .subbar-dir-btn,
+      [data-ui-scale="large"] .subbar-dir-btn,
+      [data-ui-scale="default"] .viewer-close,
+      [data-ui-scale="large"] .viewer-close,
+      [data-ui-scale="default"] .modal-head > button[data-close],
+      [data-ui-scale="large"] .modal-head > button[data-close],
+      [data-ui-scale="default"] .mini-btn,
+      [data-ui-scale="large"] .mini-btn { width: var(--m-ctl); height: var(--m-ctl); min-height: var(--m-ctl); }
+
+      [data-ui-scale="default"] .viewer-header,
+      [data-ui-scale="large"] .viewer-header,
+      [data-ui-scale="default"] .viewer-top-controls,
+      [data-ui-scale="large"] .viewer-top-controls,
+      [data-ui-scale="default"] .viewer-roles-bar,
+      [data-ui-scale="large"] .viewer-roles-bar,
+      [data-ui-scale="default"] #statsPane .stats-pane-header,
+      [data-ui-scale="large"] #statsPane .stats-pane-header,
+      [data-ui-scale="default"] .modal-head,
+      [data-ui-scale="large"] .modal-head { min-height: var(--m-bar); padding: var(--m-gap) 10px; gap: var(--m-gap); }
+
+      [data-ui-scale="default"] #searchPane .search-row .btn,
+      [data-ui-scale="large"] #searchPane .search-row .btn,
+      [data-ui-scale="default"] #deckPane .deck-controls-row .btn,
+      [data-ui-scale="large"] #deckPane .deck-controls-row .btn,
+      [data-ui-scale="default"] .deck-group-head,
+      [data-ui-scale="large"] .deck-group-head,
+      [data-ui-scale="default"] .card-name,
+      [data-ui-scale="large"] .card-name,
+      [data-ui-scale="default"] .hand-row-name,
+      [data-ui-scale="large"] .hand-row-name,
+      [data-ui-scale="default"] .viewer-title,
+      [data-ui-scale="large"] .viewer-title,
+      [data-ui-scale="default"] .viewer-dock .dock-row:not(:last-child) .btn,
+      [data-ui-scale="large"] .viewer-dock .dock-row:not(:last-child) .btn,
+      [data-ui-scale="default"] #statsPane .stats-pane-title,
+      [data-ui-scale="large"] #statsPane .stats-pane-title,
+      [data-ui-scale="default"] #statsPane .blueprint-title,
+      [data-ui-scale="large"] #statsPane .blueprint-title,
+      [data-ui-scale="default"] #sampleHandBtn,
+      [data-ui-scale="large"] #sampleHandBtn,
+      [data-ui-scale="default"] .modal-head h2,
+      [data-ui-scale="large"] .modal-head h2,
+      [data-ui-scale="default"] .opt-sec-title,
+      [data-ui-scale="large"] .opt-sec-title,
+      [data-ui-scale="default"] #deckCardModal .dc-box-title,
+      [data-ui-scale="large"] #deckCardModal .dc-box-title,
+      [data-ui-scale="default"] .modal-foot .btn,
+      [data-ui-scale="large"] .modal-foot .btn { font-size: var(--m-head) !important; }
+
+      [data-ui-scale="default"] .blind-summary,
       [data-ui-scale="large"] .blind-summary,
-      [data-ui-scale="large"] .blind-action { font-size: 13.8px; }
-      [data-ui-scale="large"] .card-row { padding: 9px 10px; gap: 11px; }
-      [data-ui-scale="large"] .card-thumb { width: 64px; height: 47px; }
-      [data-ui-scale="large"] .card-name { font-size: 16.8px; }
-      [data-ui-scale="large"] .card-type { font-size: 14px; }
-      [data-ui-scale="large"] .inline-price { font-size: 13.5px; }
+      [data-ui-scale="default"] .blind-action,
+      [data-ui-scale="large"] .blind-action,
+      [data-ui-scale="default"] details.filter-box summary,
+      [data-ui-scale="large"] details.filter-box summary,
+      [data-ui-scale="default"] .sum-badge,
+      [data-ui-scale="large"] .sum-badge,
+      [data-ui-scale="default"] .seg-group button,
+      [data-ui-scale="large"] .seg-group button,
+      [data-ui-scale="default"] .chk-inline,
+      [data-ui-scale="large"] .chk-inline,
+      [data-ui-scale="default"] .chip-btn,
+      [data-ui-scale="large"] .chip-btn,
+      [data-ui-scale="default"] .set-block-head,
+      [data-ui-scale="large"] .set-block-head,
+      [data-ui-scale="default"] .set-item,
+      [data-ui-scale="large"] .set-item,
+      [data-ui-scale="default"] #deckStatsActions .btn,
+      [data-ui-scale="large"] #deckStatsActions .btn,
+      [data-ui-scale="default"] .cmdr-label,
+      [data-ui-scale="large"] .cmdr-label,
+      [data-ui-scale="default"] .subbar-pill-btn,
+      [data-ui-scale="large"] .subbar-pill-btn,
+      [data-ui-scale="default"] .subbar-count,
+      [data-ui-scale="large"] .subbar-count,
+      [data-ui-scale="default"] .deck-total-price,
+      [data-ui-scale="large"] .deck-total-price,
+      [data-ui-scale="default"] .deck-total-price .prov-tag,
+      [data-ui-scale="large"] .deck-total-price .prov-tag,
+      [data-ui-scale="default"] .sb-title,
+      [data-ui-scale="large"] .sb-title,
+      [data-ui-scale="default"] .viewer-price-btn,
+      [data-ui-scale="large"] .viewer-price-btn,
+      [data-ui-scale="default"] .viewer-price-prov,
+      [data-ui-scale="large"] .viewer-price-prov,
+      [data-ui-scale="default"] .viewer-roles-label,
+      [data-ui-scale="large"] .viewer-roles-label,
+      [data-ui-scale="default"] #viewerModal .btn-sm,
+      [data-ui-scale="large"] #viewerModal .btn-sm,
+      [data-ui-scale="default"] .viewer-dock .dock-row:last-child .btn,
+      [data-ui-scale="large"] .viewer-dock .dock-row:last-child .btn,
+      [data-ui-scale="default"] .viewer-oracle-body,
+      [data-ui-scale="large"] .viewer-oracle-body,
+      [data-ui-scale="default"] #statsPane .tele-val,
+      [data-ui-scale="large"] #statsPane .tele-val,
+      [data-ui-scale="default"] #statsPane .role-stat-top,
+      [data-ui-scale="large"] #statsPane .role-stat-top,
+      [data-ui-scale="default"] #statsPane .pip-item-top,
+      [data-ui-scale="large"] #statsPane .pip-item-top,
+      [data-ui-scale="default"] #statsPane .odds-pill-top,
+      [data-ui-scale="large"] #statsPane .odds-pill-top,
+      [data-ui-scale="default"] #statsPane .odds-turn-val,
+      [data-ui-scale="large"] #statsPane .odds-turn-val,
+      [data-ui-scale="default"] #statsPane .type-pie-item,
+      [data-ui-scale="large"] #statsPane .type-pie-item,
+      [data-ui-scale="default"] #statsPane .type-pie-cnt,
+      [data-ui-scale="large"] #statsPane .type-pie-cnt,
+      [data-ui-scale="default"] #statsPane .curve-mv-strip,
+      [data-ui-scale="large"] #statsPane .curve-mv-strip,
+      [data-ui-scale="default"] #editRolesTargetsBtn,
+      [data-ui-scale="large"] #editRolesTargetsBtn,
+      [data-ui-scale="default"] #oddsPresetSel,
+      [data-ui-scale="large"] #oddsPresetSel,
+      [data-ui-scale="default"] #oddsCalcSummary,
+      [data-ui-scale="large"] #oddsCalcSummary,
+      [data-ui-scale="default"] .opt-label,
+      [data-ui-scale="large"] .opt-label,
+      [data-ui-scale="default"] .opt-sub,
+      [data-ui-scale="large"] .opt-sub,
+      [data-ui-scale="default"] #guideModal .feat-card strong,
+      [data-ui-scale="large"] #guideModal .feat-card strong,
+      [data-ui-scale="default"] #guideModal .feat-card span,
+      [data-ui-scale="large"] #guideModal .feat-card span,
+      [data-ui-scale="default"] #guideModal .feat-card code,
+      [data-ui-scale="large"] #guideModal .feat-card code,
+      [data-ui-scale="default"] #deckCardModal .dc-field > label,
+      [data-ui-scale="large"] #deckCardModal .dc-field > label,
+      [data-ui-scale="default"] #deckCardModal .dc-lbl,
+      [data-ui-scale="large"] #deckCardModal .dc-lbl,
+      [data-ui-scale="default"] #deckCardModal .dc-seg .btn,
+      [data-ui-scale="large"] #deckCardModal .dc-seg .btn,
+      [data-ui-scale="default"] #statsDetailModal .sd-card-btn,
+      [data-ui-scale="large"] #statsDetailModal .sd-card-btn,
+      [data-ui-scale="default"] #statsDetailModal .sd-group-title,
+      [data-ui-scale="large"] #statsDetailModal .sd-group-title { font-size: var(--m-body) !important; }
+
+      [data-ui-scale="default"] .card-type,
+      [data-ui-scale="large"] .card-type,
+      [data-ui-scale="default"] .inline-price,
+      [data-ui-scale="large"] .inline-price,
+      [data-ui-scale="default"] .role-pill,
+      [data-ui-scale="large"] .role-pill,
+      [data-ui-scale="default"] .hand-row-sub,
+      [data-ui-scale="large"] .hand-row-sub,
+      [data-ui-scale="default"] #statsPane .tele-lbl,
+      [data-ui-scale="large"] #statsPane .tele-lbl,
+      [data-ui-scale="default"] #statsPane .tele-sub,
+      [data-ui-scale="large"] #statsPane .tele-sub,
+      [data-ui-scale="default"] #statsPane .pip-nums,
+      [data-ui-scale="large"] #statsPane .pip-nums,
+      [data-ui-scale="default"] #statsPane .odds-pill-sub,
+      [data-ui-scale="large"] #statsPane .odds-pill-sub,
+      [data-ui-scale="default"] #statsPane .odds-field span,
+      [data-ui-scale="large"] #statsPane .odds-field span,
+      [data-ui-scale="default"] #statsPane .odds-turn-lbl,
+      [data-ui-scale="large"] #statsPane .odds-turn-lbl,
+      [data-ui-scale="default"] #statsPane .curve-cnt,
+      [data-ui-scale="large"] #statsPane .curve-cnt,
+      [data-ui-scale="default"] #statsPane .curve-lbl,
+      [data-ui-scale="large"] #statsPane .curve-lbl,
+      [data-ui-scale="default"] #statsPane .curve-mv-sub,
+      [data-ui-scale="large"] #statsPane .curve-mv-sub,
+      [data-ui-scale="default"] #statsPane .health-flag,
+      [data-ui-scale="large"] #statsPane .health-flag,
+      [data-ui-scale="default"] #statsPane .blueprint-head > span:not(.blueprint-title),
+      [data-ui-scale="large"] #statsPane .blueprint-head > span:not(.blueprint-title),
+      [data-ui-scale="default"] #statsPane .pips-legend > span:not(.blueprint-title),
+      [data-ui-scale="large"] #statsPane .pips-legend > span:not(.blueprint-title),
+      [data-ui-scale="default"] #statsDetailModal .sd-card-meta,
+      [data-ui-scale="large"] #statsDetailModal .sd-card-meta,
+      [data-ui-scale="default"] #statsDetailModal .sd-formula code,
+      [data-ui-scale="large"] #statsDetailModal .sd-formula code,
+      [data-ui-scale="default"] #handModal .hand-meta-bar,
+      [data-ui-scale="large"] #handModal .hand-meta-bar,
+      [data-ui-scale="default"] #handModal .hand-pill,
+      [data-ui-scale="large"] #handModal .hand-pill,
+      [data-ui-scale="default"] #handModal .hand-bottom-btn,
+      [data-ui-scale="large"] #handModal .hand-bottom-btn,
+      [data-ui-scale="default"] #deckCardModal .dc-chip,
+      [data-ui-scale="large"] #deckCardModal .dc-chip { font-size: var(--m-sub) !important; }
+
+      [data-ui-scale="default"] .card-row { padding: 6px 9px; gap: 9px; }
+      [data-ui-scale="default"] .card-thumb { width: 50px; height: 36px; }
+      [data-ui-scale="large"] .card-row { padding: 8px 10px; gap: 10px; }
+      [data-ui-scale="large"] .card-thumb { width: 56px; height: 41px; }
+      [data-ui-scale="default"] .mana-sym { width: 18px; height: 18px; }
       [data-ui-scale="large"] .mana-sym { width: 20px; height: 20px; }
-      [data-ui-scale="large"] .mini-btn { width: 40px; height: 40px; font-size: 18px; }
+      [data-ui-scale="default"] .mana-btn { width: 34px; height: 34px; }
       [data-ui-scale="large"] .mana-btn { width: 40px; height: 40px; }
-      [data-ui-scale="large"] .dock-row .btn { height: 44px; font-size: 15.5px; }
+      [data-ui-scale="default"] .scroll-list,
+      [data-ui-scale="large"] .scroll-list,
+      [data-ui-scale="default"] .viewer-dock,
+      [data-ui-scale="large"] .viewer-dock,
+      [data-ui-scale="default"] .viewer-dock .dock-row,
+      [data-ui-scale="large"] .viewer-dock .dock-row,
+      [data-ui-scale="default"] #statsPane .stats-pane-scroll,
+      [data-ui-scale="large"] #statsPane .stats-pane-scroll,
+      [data-ui-scale="default"] #statsPane .charts-grid,
+      [data-ui-scale="large"] #statsPane .charts-grid,
+      [data-ui-scale="default"] #statsPane .telemetry-strip,
+      [data-ui-scale="large"] #statsPane .telemetry-strip,
+      [data-ui-scale="default"] #statsPane .roles-hud,
+      [data-ui-scale="large"] #statsPane .roles-hud,
+      [data-ui-scale="default"] #statsPane .odds-grid,
+      [data-ui-scale="large"] #statsPane .odds-grid,
+      [data-ui-scale="default"] #statsPane .odds-turn-strip,
+      [data-ui-scale="large"] #statsPane .odds-turn-strip,
+      [data-ui-scale="default"] #deckPane .deck-blind-inner,
+      [data-ui-scale="large"] #deckPane .deck-blind-inner,
+      [data-ui-scale="default"] #deckPane .deck-controls-row,
+      [data-ui-scale="large"] #deckPane .deck-controls-row,
+      [data-ui-scale="default"] #deckStatsActions,
+      [data-ui-scale="large"] #deckStatsActions,
+      [data-ui-scale="default"] .modal-body,
+      [data-ui-scale="large"] .modal-body,
+      [data-ui-scale="default"] .modal-foot,
+      [data-ui-scale="large"] .modal-foot { gap: var(--m-gap) !important; }
     }
   </style>
 </head>
@@ -4526,7 +5122,7 @@
                   <button type="button" data-val="or">OR</button>
                 </div>
                 <div class="pill-row" id="typeButtons"></div>
-                <input id="subtypeInput" class="input" type="text" placeholder="Subtype (e.g. Elf, Equipment, Shrine)" style="height:28px;font-size:12px;" />
+                <input id="subtypeInput" class="input" type="text" placeholder="Subtype (e.g. Elf, Equipment, Shrine)" />
               </div>
             </details>
 
@@ -4543,7 +5139,7 @@
                   <button id="setsClearBtn" type="button" class="btn btn-sm">Clear</button>
                 </div>
                 <div id="setsTree" class="sets-scroll">
-                  <div style="font-size:12px;color:var(--text-muted);padding:6px;">Loading sets…</div>
+                  <div class="filter-subhead" style="padding:6px;">Loading sets…</div>
                 </div>
               </div>
             </details>
@@ -4676,13 +5272,13 @@
                 <span id="gcBadge" class="sum-badge" hidden></span>
               </summary>
               <div class="filter-body">
-                <div style="font-size:11px;font-weight:600;color:var(--text-muted);">Game Changers (Dec. 2026 · 59 cards)</div>
+                <div class="filter-subhead">Game Changers (Dec. 2026 · 59 cards)</div>
                 <div class="pill-row" id="gcModeButtons">
                   <button type="button" class="chip-btn" data-gcmode="only">Only GC (59)</button>
                   <button type="button" class="chip-btn" data-gcmode="fast">Fast Mana GC (12)</button>
                   <button type="button" class="chip-btn" data-gcmode="exclude">Exclude GC</button>
                 </div>
-                <div style="font-size:11px;font-weight:600;color:var(--text-muted);">Bracket Pool Guardrail</div>
+                <div class="filter-subhead">Bracket Pool Guardrail</div>
                 <div class="pill-row" id="bracketFilterButtons">
                   <button type="button" class="chip-btn" data-bpool="2">B1–B2 Legal</button>
                   <button type="button" class="chip-btn" data-bpool="3">B3 Legal (No Fast GC)</button>
@@ -4720,7 +5316,7 @@
               <button id="searchSortBtn" type="button" class="subbar-pill-btn" aria-haspopup="true" aria-expanded="false" title="Sort search results by">Sort: MV ▾</button>
               <div id="searchSortPopover" class="menu-popover subbar-popover" role="menu" aria-label="Sort search results by"></div>
             </div>
-            <button id="searchDirBtn" type="button" class="subbar-dir-btn" title="Ascending — click to toggle descending" aria-label="Toggle search sort direction">↑</button>
+            <button id="searchDirBtn" type="button" class="subbar-dir-btn" title="Ascending — click to toggle descending" aria-label="Toggle search sort direction"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
           </div>
           <span id="resultsMeta" class="subbar-count">Ready</span>
         </div>
@@ -4741,7 +5337,7 @@
 
               <div class="cmdr-zone">
                 <div class="cmdr-zone-head">
-                  <span class="cmdr-label">★ COMMANDER</span>
+                  <span class="cmdr-label">★ Commander</span>
                   <button id="cmdrBrowseBtn" type="button" class="btn btn-sm btn-gold">Browse Commanders</button>
                 </div>
                 <div id="cmdrList" style="display:flex;flex-direction:column;gap:4px;"></div>
@@ -4763,7 +5359,7 @@
           </div>
 
           <div id="deckBlindHandle" class="filter-blind-handle" role="button" tabindex="0" aria-expanded="true" aria-controls="deckBlindWrap" title="Click or drag up/down to tuck or reveal Commander &amp; deck controls">
-            <span id="deckBlindSummary" class="blind-summary">Commander &amp; Deck</span>
+            <span id="deckBlindSummary" class="blind-summary">Commander &amp; Tools</span>
             <span class="blind-grip" aria-hidden="true"></span>
             <span id="deckBlindAction" class="blind-action">Hide ▴</span>
           </div>
@@ -4779,7 +5375,7 @@
               <button id="deckSortBtn" type="button" class="subbar-pill-btn" aria-haspopup="true" aria-expanded="false" title="Sort decklist by">Sort: MV ▾</button>
               <div id="deckSortPopover" class="menu-popover subbar-popover" role="menu" aria-label="Sort decklist by"></div>
             </div>
-            <button id="deckDirBtn" type="button" class="subbar-dir-btn" title="Ascending — click to toggle descending" aria-label="Toggle deck sort direction">↑</button>
+            <button id="deckDirBtn" type="button" class="subbar-dir-btn" title="Ascending — click to toggle descending" aria-label="Toggle deck sort direction"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
           </div>
           <div class="deck-subbar-right">
             <div id="priceMenuWrap" class="menu-wrap">
@@ -4923,7 +5519,7 @@
                 <button id="viewerPrice" type="button" class="viewer-price-btn" aria-haspopup="true" aria-expanded="false" title="Click to switch price provider"></button>
                 <div id="viewerPricePopover" class="menu-popover price-popover viewer-price-popover" role="menu" aria-label="Switch price provider"></div>
               </div>
-              <button id="viewerPrintBtn" type="button" class="btn btn-sm" style="height:26px;padding:0 9px;font-size:11.5px;flex-shrink:0;white-space:nowrap;" title="Choose card printing &amp; Regular/Foil finish">Printing ▾</button>
+              <button id="viewerPrintBtn" type="button" class="btn btn-sm" title="Choose card printing &amp; Regular/Foil finish">Printing ▾</button>
             </div>
           </div>
 
@@ -4933,7 +5529,10 @@
               <span id="viewerGcBadge"></span>
               <div id="viewerRolePills" class="role-pills-row"></div>
             </div>
-            <button id="viewerEditTagsBtn" type="button" class="btn btn-sm">Edit Roles</button>
+            <div class="viewer-roles-actions">
+              <button id="viewerOracleToggleBtn" type="button" class="btn btn-sm" aria-pressed="false">Oracle</button>
+              <button id="viewerEditTagsBtn" type="button" class="btn btn-sm">Edit Roles</button>
+            </div>
           </div>
 
           <div id="viewerScroll" class="viewer-scroll">
@@ -5011,23 +5610,19 @@
         </div>
 
         <div id="importUrlPane" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste a public <strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or <strong>EDH Lite Share URL</strong> to pull its Commander, 99, Sideboard, printings, and role tags. For Moxfield, copy your decklist and use <strong>Paste List</strong>.</p>
-            <div style="display:inline-flex;gap:5px;flex-shrink:0;">
-              <button id="importPasteUrlBtn" type="button" class="btn btn-sm" title="Paste URL from clipboard">Paste</button>
-              <button id="importClearUrlBtn" type="button" class="btn btn-sm" title="Clear URL box">Clear</button>
-            </div>
+          <p style="margin:0;font-size:12px;color:var(--text-muted);">Paste a public <strong>Archidekt</strong>, <strong>ManaBox</strong>, <strong>TappedOut</strong>, <strong>Deckstats</strong>, <strong>MTGGoldfish</strong>, or <strong>EDH Lite Share URL</strong> to pull its Commander, 99, Sideboard, printings, and role tags. For Moxfield, copy your decklist and use <strong>Paste List</strong>.</p>
+          <div style="display:flex;justify-content:flex-end;gap:6px;">
+            <button id="importPasteUrlBtn" type="button" class="btn btn-sm" title="Paste URL from clipboard">Paste</button>
+            <button id="importClearUrlBtn" type="button" class="btn btn-sm" title="Clear URL box">Clear</button>
           </div>
           <input id="importUrlInput" class="input" type="url" aria-label="Deck URL to import" placeholder="https://archidekt.com/decks/... · manabox.app/decks/... · tappedout.net/..." autocomplete="off" />
         </div>
 
         <div id="importPastePane" style="display:none;flex-direction:column;gap:8px;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <p style="margin:0;font-size:12px;color:var(--text-muted);flex:1;">Paste any decklist from <strong>ManaBox</strong>, <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>EDHREC</strong>, <strong>Deckstats</strong>, or <strong>MTGGoldfish</strong> — printings, roles, and minor card spelling typos are handled automatically offline.</p>
-            <div style="display:inline-flex;gap:5px;flex-shrink:0;">
-              <button id="importPasteTextBtn" type="button" class="btn btn-sm" title="Paste decklist from clipboard">Paste</button>
-              <button id="importClearTextBtn" type="button" class="btn btn-sm" title="Clear pasted text">Clear</button>
-            </div>
+          <p style="margin:0;font-size:12px;color:var(--text-muted);">Paste any decklist from <strong>ManaBox</strong>, <strong>Moxfield</strong>, <strong>Archidekt</strong>, <strong>EDHREC</strong>, <strong>Deckstats</strong>, or <strong>MTGGoldfish</strong> — printings, roles, and minor card spelling typos are handled automatically offline.</p>
+          <div style="display:flex;justify-content:flex-end;gap:6px;">
+            <button id="importPasteTextBtn" type="button" class="btn btn-sm" title="Paste decklist from clipboard">Paste</button>
+            <button id="importClearTextBtn" type="button" class="btn btn-sm" title="Clear pasted text">Clear</button>
           </div>
           <textarea id="importTextarea" class="textarea" aria-label="Decklist text to import" placeholder="[COMMANDER]&#10;1 Atraxa, Praetors' Voice&#10;&#10;[DECK]&#10;1 Sol Ring (CMM) 396 #Ramp&#10;1 Hardened Scales&#10;1 The Ozolith&#10;1 Sylvan Library #Draw"></textarea>
         </div>
@@ -5711,7 +6306,7 @@
           <label class="opt-row" style="cursor:pointer;">
             <div class="opt-label-col">
               <span class="opt-label">Lock Search &amp; Deck Blinds</span>
-              <span class="opt-sub">Locks the Filters and Commander &amp; Deck blinds in place (disables clicking, dragging, and auto-tuck)</span>
+              <span class="opt-sub">Locks the Filters and Commander &amp; Tools blinds in place (disables clicking, dragging, and auto-tuck)</span>
             </div>
             <span class="opt-switch"><input id="optLockBlindsChk" type="checkbox" /></span>
           </label>
@@ -5750,7 +6345,7 @@
 
           <div class="opt-row" style="padding-bottom:6px;border-bottom:1px solid var(--border);">
             <div class="opt-label-col">
-              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.2</strong>
+              <strong id="appVersionLabel" class="opt-label">App Build: v1.0.3</strong>
               <span id="appUpdateStatus" class="opt-sub" role="status" aria-live="polite">Installed app checks for updates automatically</span>
             </div>
             <button id="checkUpdateBtn" type="button" class="btn btn-sm">↻ Check for Update</button>
@@ -5789,7 +6384,7 @@
             </div>
             <div class="feat-card">
               <strong>3. Decklist, Command Zone &amp; Tools (Right)</strong>
-              <span>Manage your Commander(s) (including Partner, Background, and Doctor pairings), switch decks, and open <strong>Stats</strong>, <strong>Land-Sculptor</strong>, <strong>Cut Aid</strong>, <strong>Combos</strong>, and <strong>Bracket</strong> checks inside the collapsible <strong>Commander &amp; Deck</strong> blind. Group/sort your 99 and stash cuts or maybes in the pull-up <strong>Sideboard</strong> tray below.</span>
+              <span>Manage your Commander(s) (including Partner, Background, and Doctor pairings), switch decks, and open <strong>Stats</strong>, <strong>Land-Sculptor</strong>, <strong>Cut Aid</strong>, <strong>Combos</strong>, and <strong>Bracket</strong> checks inside the collapsible <strong>Commander &amp; Tools</strong> blind. Group/sort your 99 and stash cuts or maybes in the pull-up <strong>Sideboard</strong> tray below.</span>
             </div>
           </div>
         </div>
@@ -5862,6 +6457,7 @@
         <div class="opt-section">
           <div class="opt-sec-title">Recent Updates</div>
           <ul class="changelog-list">
+            <li><strong>v1.0.3:</strong> Mobile UI overhaul — unified typography, <code>33px</code> controls &amp; <code>6px</code> buffers across <strong>Search</strong>, <strong>Deck</strong>, <strong>Stats</strong>, <strong>Card Preview</strong> (with full-fit artwork and a new <strong>Oracle</strong> toggle button beside <strong>Edit Roles</strong>), <strong>Sample Hand</strong>, <strong>Stats Detail</strong>, <strong>Import</strong>, <strong>Options &amp; About</strong>, <strong>Guide</strong>, and <strong>Deck Card Studio</strong> (fixing mobile clipping and sticky mask); refined <strong>Valiant</strong> dark-mode slate-blue palette &amp; softer primary text in dense sections; fixed <strong>Sideboard</strong> drag lag and added larger thumb grab zone; added clean pixel-stepped <strong>Default</strong> / <strong>Roomy</strong> / <strong>Large</strong> (<code>44px</code> AAA tap targets) mobile presets.</li>
             <li><strong>v1.0.2:</strong> 10-role taxonomy, clickable Stats, Deck Card Studio redesign &amp; UI polish — expanded core roles to 10 single-verb game actions (<strong>Ramp</strong> incl. extra land drops, <strong>Draw</strong>, <strong>Tutor</strong>, <strong>Remove</strong>, <strong>Wipe</strong>, <strong>Hate</strong>, <strong>Protect</strong>, <strong>Recur</strong>, <strong>Combo</strong>, <strong>Finish</strong>) backed by 2,000+ curated staples; added Search <strong>Role</strong> filter, <code>0–6 / 7+</code> MV/P/T dropdowns, richer filter summary badges, printing-aware Search thumbnails &amp; upward-biased portrait crops; added clickable <strong>Card Types</strong> pie chart, <strong>Mana Curve</strong>, and <strong>Roles</strong> in <strong>Stats</strong> (desktop auto-groups &amp; scrolls the Decklist; mobile opens breakdown modals) plus unified <strong>Edit Roles &amp; Targets</strong>; redesigned <strong>Deck Card Studio</strong> with <strong>Showcase Card</strong> art picker, configurable outer/commander borders, mana watermark wash, optional summary toggle, and 3 swappable panels (<strong>Card Types</strong>, <strong>Roles</strong>, <strong>Mana Curve</strong>, <strong>Card Box</strong>); directed Moxfield imports to <strong>Paste List</strong> / file import; and unified Valiant &amp; Blaze color tokens, calmer borders, hover-revealed desktop <code>+ Role</code> pills, and sleeker WCAG 2.2 AA mobile filter &amp; Deck blind controls.</li>
             <li><strong>v1.0.1:</strong> Post-launch import &amp; mobile polish — fixed <strong>Moxfield</strong> Line 1 Commander import with <code>SIDEBOARD:</code> sections; fixed <strong>Archidekt</strong> short category tags, apostrophes in color labels, and skipped non-deck token lines; upgraded generic imported <strong>Removal</strong> tags to <strong>Wipe</strong> on board wipes; scoped imported roles per deck and defaulted empty decks to <strong>Replace Current Deck</strong> (with full reset); and improved mobile <strong>Filter Blind</strong> height, touch scrolling, and top scroll reset.</li>
             <li><strong>v1.0.0:</strong> Initial public release of <strong>EDH Lite</strong> on <strong>edhlite.app</strong> — offline-first Commander deck builder with Scryfall-syntax search, Dec. 2026 Brackets &amp; 59 Game Changers, 134k+ offline Commander Spellbook combos (with 1-card-away suggestions), Land-Sculptor, Cut Aid (selected candidates pinned at top), automatic role tagging &amp; custom roles, hypergeometric odds &amp; London Mulligan tester, 4-provider price switching, typo-healing imports, and Deck Card Studio PNG exports.</li>
@@ -5888,7 +6484,7 @@
     (() => {
       'use strict';
 
-      const APP_SHELL_VERSION = 'v1.0.2';
+      const APP_SHELL_VERSION = 'v1.0.3';
       const INITIAL_AUTO_UI_SCALE = (window.innerWidth >= 1920 && window.innerHeight >= 1000) ? 'default' : 'compact';
       const STORAGE_KEY = 'edh_lite_state_v2';
       const SESSION_KEY = 'edh_lite_ui_session_v1';
@@ -8674,14 +9270,17 @@
         setPill(els.deckGroupBtn, 'Group', dg);
         setPill(els.deckSortBtn, 'Sort', ds);
 
+        const dirArrowSvg = (isDesc) => isDesc
+          ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
         if (els.searchDirBtn) {
           const isDesc = ui.sortDir === 'desc';
-          els.searchDirBtn.textContent = isDesc ? '↓' : '↑';
+          els.searchDirBtn.innerHTML = dirArrowSvg(isDesc);
           els.searchDirBtn.title = isDesc ? 'Descending (High → Low / Z → A) — click for Ascending' : 'Ascending (Low → High / A → Z) — click for Descending';
         }
         if (els.deckDirBtn) {
           const isDesc = ui.deckSortDir === 'desc';
-          els.deckDirBtn.textContent = isDesc ? '↓' : '↑';
+          els.deckDirBtn.innerHTML = dirArrowSvg(isDesc);
           els.deckDirBtn.title = isDesc ? 'Descending (High → Low / Z → A) — click for Ascending' : 'Ascending (Low → High / A → Z) — click for Descending';
         }
       }
@@ -8842,7 +9441,7 @@
             const lead = cmdrNames.length ? `★ ${cmdrNames.join(' & ')}` : (deck.name || 'Deck');
             frag.appendChild(document.createTextNode(lead));
           } else {
-            frag.appendChild(document.createTextNode('Commander & Controls'));
+            frag.appendChild(document.createTextNode('Commander & Tools'));
           }
           els.deckBlindSummary.replaceChildren(frag);
         }
@@ -12794,7 +13393,7 @@
         // Merged Curve MV inside Mana Curve Box (With Lands first, Without Lands second!)
         els.curveMvStrip.innerHTML = `
           <span><strong>Avg ${st.avgMvWithLands.toFixed(2)}</strong> <span style="color:var(--text-muted);">w/ lands</span></span>
-          <span style="color:var(--text-muted);font-size:10.5px;">No Lands <strong>${st.avgMv.toFixed(2)}</strong> · Med ${st.medianMv.toFixed(1)} · Σ${Math.round(st.totalPipMv)}</span>`;
+          <span class="curve-mv-sub" style="color:var(--text-muted);">No Lands <strong>${st.avgMv.toFixed(2)}</strong> · Med ${st.medianMv.toFixed(1)} · Σ${Math.round(st.totalPipMv)}</span>`;
 
         // Card Type Breakdown Pie Chart (clickable: desktop groups deck by Type, mobile opens breakdown modal)
         if (els.cardTypesChart) {
@@ -12803,7 +13402,7 @@
             .filter((m) => m.count > 0);
           const tTotal = tEntries.reduce((s, x) => s + x.count, 0);
           if (!tTotal) {
-            els.cardTypesChart.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">No cards in deck yet.</span>`;
+            els.cardTypesChart.innerHTML = `<span class="stats-empty-msg" style="color:var(--text-muted);">No cards in deck yet.</span>`;
           } else {
             const R = 38;
             const C = 2 * Math.PI * R;
@@ -12865,7 +13464,7 @@
           st.pips[c] > 0 || (st.sources[c] > 0 && (c === 'C' || !idSet.size || idSet.has(c)))
         ));
         if (!activeCols.length) {
-          els.pipsChart.innerHTML = `<span style="font-size:11px;color:var(--text-muted);">No pips or sources in deck yet.</span>`;
+          els.pipsChart.innerHTML = `<span class="stats-empty-msg" style="color:var(--text-muted);">No pips or sources in deck yet.</span>`;
         } else {
           const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', C: 'Colorless' };
           const totalPipsAll = Math.max(1, activeCols.reduce((s, c) => s + (st.pips[c] || 0), 0));
@@ -13880,8 +14479,8 @@
         const vUnit = getCardUsdNumber(card, { deck, ignoreDeckOverride: ignoreOvr });
         const foilPrefix = po?.foil ? '<span class="foil-star">★</span> ' : '';
         els.viewerPrice.innerHTML = vUnit !== null
-          ? `${foilPrefix}<span>${esc(formatMoney(vUnit, 2, pm))}</span> <span style="font-size:10.8px;color:var(--accent-text);">· ${esc(pm.label)} (${esc(pm.curr)}) ▾</span>`
-          : `${foilPrefix}<span>Price N/A</span> <span style="font-size:10.8px;color:var(--accent-text);">· ${esc(pm.label)} (${esc(pm.curr)}) ▾</span>`;
+          ? `${foilPrefix}<span>${esc(formatMoney(vUnit, 2, pm))}</span> <span class="viewer-price-prov">· ${esc(pm.label)} (${esc(pm.curr)}) ▾</span>`
+          : `${foilPrefix}<span>Price N/A</span> <span class="viewer-price-prov">· ${esc(pm.label)} (${esc(pm.curr)}) ▾</span>`;
         els.viewerPrice.title = `${pm.sub}${po?.s ? ` · ${po.s.toUpperCase()}${po.cn ? ' #' + po.cn : ''}${po.foil ? ' Foil' : ''}` : ''} — click to choose price provider`;
 
         if (els.viewerPrintBtn) {
@@ -13960,6 +14559,15 @@
         const vImgWrap = vImg.closest('.viewer-img-wrap');
         if (vImgWrap) vImgWrap.classList.toggle('is-foil', Boolean(po?.foil));
         vFallback.innerHTML = renderCardFrameFallbackHTML(card, ui.viewerFaceIdx);
+        const vDetails = $('viewerOracleDetails');
+        if (vDetails) vDetails.scrollTop = 0;
+        if (els.viewerScroll.dataset.cardId !== card.id) {
+          els.viewerScroll.dataset.cardId = card.id;
+          els.viewerScroll.removeAttribute('data-show-oracle');
+          if (vDetails) vDetails.open = false;
+          const oBtn = $('viewerOracleToggleBtn');
+          if (oBtn) { oBtn.setAttribute('aria-pressed', 'false'); oBtn.textContent = 'Oracle'; }
+        }
         vOracleBody.innerHTML = `
           <div style="font-weight:700;">${esc(face.type_line || card.type_line || '')}</div>
           <div class="oracle-text">${esc(oracleText)}</div>
@@ -15030,8 +15638,10 @@
         setImportModalMode(mode);
         els.importModal.classList.add('open');
         setTimeout(() => {
-          if (mode === 'url') els.importUrlInput.focus();
-          else if (mode === 'paste') els.importTextarea.focus();
+          if (!isMobileLayout()) {
+            if (mode === 'url') els.importUrlInput.focus();
+            else if (mode === 'paste') els.importTextarea.focus();
+          }
         }, 40);
       }
 
@@ -18841,6 +19451,19 @@
           let maxH = 0;
           let movedPx = 0;
           let downOnBtn = false;
+          let lastNextH = 0;
+          let pendingH = null;
+          let dragRaf = 0;
+
+          const flushSbDragFrame = () => {
+            dragRaf = 0;
+            if (pendingH === null) return;
+            const nextH = pendingH;
+            pendingH = null;
+            lastNextH = nextH;
+            body.style.height = `${nextH}px`;
+            body.style.opacity = nextH <= 0 ? '0' : (nextH < 32 ? String(nextH / 32) : '1');
+          };
 
           head.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0) return;
@@ -18850,6 +19473,8 @@
             movedPx = 0;
             downOnBtn = Boolean(e.target?.closest?.('#sbExpandLabel'));
             startH = body.getBoundingClientRect().height;
+            lastNextH = startH;
+            pendingH = null;
             maxH = Math.max(80, (els.deckPane?.clientHeight || window.innerHeight * 0.8) - (head.offsetHeight || 40));
             tray.classList.add('dragging');
             head.classList.add('dragging');
@@ -18862,15 +19487,15 @@
             if (!dragActive || e.pointerId !== dragPointerId) return;
             const dy = startY - e.clientY; // positive when dragging UP
             movedPx = Math.max(movedPx, Math.abs(dy));
-            const nextH = Math.max(0, Math.min(maxH, startH + dy));
-            body.style.height = `${nextH}px`;
-            tray.classList.toggle('open', nextH > 6);
-            body.style.opacity = nextH <= 0 ? '0' : (nextH < 32 ? String(nextH / 32) : '1');
+            pendingH = Math.max(0, Math.min(maxH, startH + dy));
+            if (!dragRaf) dragRaf = requestAnimationFrame(flushSbDragFrame);
           });
 
           const finishSbDrag = (e) => {
             if (!dragActive || (e && e.pointerId !== undefined && e.pointerId !== dragPointerId)) return;
             dragActive = false;
+            if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+            if (pendingH !== null) flushSbDragFrame();
             try { head.releasePointerCapture(dragPointerId); } catch (_) {}
             dragPointerId = null;
             tray.classList.remove('dragging');
@@ -18884,7 +19509,7 @@
               setSbBlindState(!isOpen, null, { save: true });
               return;
             }
-            const curH = body.getBoundingClientRect().height;
+            const curH = lastNextH;
             if (curH < 56) {
               setSbBlindState(false, null, { save: true });
             } else {
@@ -18927,6 +19552,24 @@
         els.viewerPartnerBtn.addEventListener('click', () => { if (ui.selectedCard) toggleCommander(ui.selectedCard, 'pair'); });
         els.viewerCmdrBtn.addEventListener('click', () => { if (ui.selectedCard) toggleCommander(ui.selectedCard, 'replace'); });
         els.viewerEditTagsBtn.addEventListener('click', () => { if (ui.selectedCard) openTagModal(ui.selectedCard.name); });
+      const viewerOracleToggleBtn = $('viewerOracleToggleBtn');
+      if (viewerOracleToggleBtn) {
+        viewerOracleToggleBtn.addEventListener('click', () => {
+          const showing = els.viewerScroll.getAttribute('data-show-oracle') === '1';
+          const next = !showing;
+          if (next) {
+            els.viewerScroll.setAttribute('data-show-oracle', '1');
+            const vDetails = $('viewerOracleDetails');
+            if (vDetails) { vDetails.open = true; vDetails.scrollTop = 0; }
+          } else {
+            els.viewerScroll.removeAttribute('data-show-oracle');
+            const vDetails = $('viewerOracleDetails');
+            if (vDetails) vDetails.open = false;
+          }
+          viewerOracleToggleBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          viewerOracleToggleBtn.textContent = next ? 'Card' : 'Oracle';
+        });
+      }
 
         let swipeStartX = 0;
         let swipeStartY = 0;
